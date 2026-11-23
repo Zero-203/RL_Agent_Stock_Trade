@@ -173,6 +173,28 @@ class InterfaceTests(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             run_training(cfg, "dummy", "ppo", 1, ROOT, total_timesteps=4, run_type="smoke")
 
+    def test_validation_actions_preserves_date(self):
+        import pandas as pd
+        from train_model.runner import run_training
+
+        tmp = Path(tempfile.mkdtemp(dir=ROOT / ".test_tmp"))
+        dataset = tmp / "datasets" / "dummy_dates"
+        dataset.mkdir(parents=True)
+        data_fixture(start="2021-01-04", periods=6).to_csv(dataset / "train_data.csv", index=False)
+        data_fixture(start="2021-02-01", periods=5).to_csv(dataset / "val_data.csv", index=False)
+        cfg = base_config()
+        cfg["data"]["root_dir"] = str(tmp / "datasets")
+        cfg["output"] = {
+            "trained_models_dir": str(tmp / "trained_models"),
+            "tensorboard_log_dir": str(tmp / "tensorboard_log"),
+            "results_dir": str(tmp / "results"),
+        }
+        result = run_training(cfg, "dummy_dates", "ppo", 1, tmp, total_timesteps=4, run_type="smoke", device="cpu")
+        accounts = pd.read_csv(result["artifacts"]["validation_account_value"])
+        actions = pd.read_csv(result["artifacts"]["validation_actions"])
+        self.assertIn("date", actions.columns)
+        self.assertEqual(actions["date"].tolist(), accounts["date"].iloc[:-1].tolist())
+
 
 if __name__ == "__main__":
     unittest.main()

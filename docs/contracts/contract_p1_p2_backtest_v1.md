@@ -2,7 +2,7 @@
 
 > 版本：v1（第 1 周基础联调版）。P1 已交付公共接入口与基础兼容自测，提交 P2 核对并完成回测侧调整，按计划在**第 1 周内完成基础模板联调与对账**；第 2 周配合 P3/P4 完成新算法及门限回归联调。
 >
-> 依据：[小组项目计划 v2.0](小组项目计划v2.0.md)、[P2 统一回测框架](README_backtest.md)、[SSE48 数据说明](README_sse48_baostock_v2.md)。面向 P3–P5 的训练与门限约定见 [P1 接口契约 v1](P1_接口契约_v1.md)。
+> 依据：[小组项目计划](../小组项目计划.md)、[P2 统一回测框架](../modules/module_backtest.md)、[SSE48 数据说明](../modules/module_data_sse48.md)。面向 P3–P5 的训练与门限约定见 [P1 接口契约 v1](contract_p1_train_interface_v1.md)。
 
 ## 1. P1 交付物（回测侧消费）
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 模型 | `trained_models/<DATASET>/<algorithm>/<stem>.zip` | SB3 原生 zip，内含 `metadata.txt` |
 | 运行清单 | `results/train_model/<DATASET>/<run_id>/run_manifest.json` | 状态、产物路径、运行时信息 |
-| 验证产物 | 同目录 `validation_account_value.csv`、`validation_actions.csv` | 训练端验证预测结果 |
+| 验证产物 | 同目录 `validation_account_value.csv`、`validation_actions.csv` | 训练端验证预测结果（`validation_actions.csv` 显式包含 `date` 列与有序股票列） |
 | 有效配置 | 同目录 `effective_config.json` | 与 zip 内 metadata 一致 |
 
 ## 2. 模型识别与加载
@@ -35,7 +35,7 @@
 
 ## 5. 数据与环境一致性
 
-- 数据契约以 P2 发布的冻结版本与 [数据说明](README_sse48_baostock_v2.md) 为准；训练元数据记录数据版本标识。
+- 数据契约以 P2 发布的冻结版本与 [数据说明](../modules/module_data_sse48.md) 为准；训练元数据记录数据版本标识。
 - 回测沿用现有校验：训练/验证/测试日期不重叠且测试晚于验证；验证模式只接受训练记录中的验证数据；测试数据不得以改名方式复用训练/验证数据。
 - 环境一致性沿用现有环境源码标识机制；环境源码变化时按既有契约处理，不绕过校验静默回放旧模型。
 - 注意：训练端验证预测与回测回放应使用同一环境配置（含 `tradability_policy`）；不一致时拒绝回放并记录。
@@ -62,7 +62,7 @@
 1. **`scripts/backtest.py` 与 `run_backtest` 参数扩展**：`run` 子命令与 `batch` 任务配置当前未暴露 `--threshold-mode`、`--threshold-config`；`run_backtest` 目前仅从模型训练 `effective_config` 读取 `threshold_mode`（训练阶段恒为无门限），需改为支持回测调用时显式传入推理门限模式与参数并覆盖默认值，写入回测 `run_manifest.json`。
 2. **`summarize_runs` 多条件聚合支持（`src/backtest/runner.py`）**：当前 `summarize_runs` 按 `["algorithm", "seed"]` 判重并仅按 `algorithm` 聚合；后续同一种子模型需回测无门限/简单门限/Critic 门限三个条件，需将 `threshold_mode`（及冻结条件标识）纳入记录列、判重键与分组统计键，同时继续拦截同条件下的重复混入。
 3. **`replay` 门限上下文透传（`src/backtest/runner.py`）**：当前调用 `apply_threshold(raw_action, threshold_mode, threshold_config)` 未传入 `obs` 与 `model`（Critic 门限计算价值所需），需扩展调用入参并在门限返回后再次校验动作形状 `(n,)`、有限性与 `[-1, 1]` 范围。
-4. **回测文档同步（`docs/README_backtest.md`）**：随 P2 上述调整同步更新 CLI 参数表、`actions.csv` 字段说明与汇总规则。
+4. **回测文档同步（`docs/modules/module_backtest.md`）**：随 P2 上述调整同步更新 CLI 参数表、`actions.csv` 字段说明与汇总规则。
 
 ## 7. 联调安排
 

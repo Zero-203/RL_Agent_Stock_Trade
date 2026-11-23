@@ -2,7 +2,7 @@
 
 > 版本：v1（第 1 周基础联调交接版，公共接入口已完成自测）。接口变更须更新本文件版本号并同步受影响角色。
 >
-> 依据：[小组项目计划 v2.0](小组项目计划v2.0.md)、[P1 训练模板说明](../scripts/README_train_model.md)、[SSE48 数据说明](README_sse48_baostock_v2.md)。P2 回测侧约定见 [P1 与 P2 回测交接契约](P1_P2_回测交接契约_v1.md)。
+> 依据：[小组项目计划](../小组项目计划.md)、[P1 训练模板说明](../modules/module_train_model.md)、[SSE48 数据说明](../modules/module_data_sse48.md)。P2 回测侧约定见 [P1 与 P2 回测交接契约](contract_p1_p2_backtest_v1.md)。
 >
 > 适用范围：P3 接入 PPO/RecurrentPPO 与简单门限，P4 接入 SAC/TQC 与 Critic 门限，P5 消费无门限候选与验证结果。
 
@@ -39,7 +39,7 @@ python scripts/train_template.py --config <JSON> --dataset <NAME> --algorithm <A
 
 - 模型保存为 SB3 原生 `.zip`，位于 `trained_models/<DATASET>/<algorithm>/`，同名不覆盖。
 - zip 内 `metadata.txt`（说明行 + JSON）及同目录 `effective_config.json` 记录：算法、数据集、种子、`requested_timesteps` 与 `actual_timesteps`、off-policy 的 `actual_gradient_updates`、配置策略与 `actual_policy`、算法参数、环境参数、数据路径与训练/验证哈希、`train_start`/`train_end`/`validation_start`/`validation_end`、有序股票与指标名单、观察/动作维度、价格口径与环境源码 SHA256；`runtime` 记录 Python、平台、Git 修订与依赖版本（含 `sb3-contrib`、`stable-baselines3`、`torch`）。
-- 运行清单 `results/train_model/<DATASET>/<run_id>/run_manifest.json` 关联模型、日志、验证账户曲线与动作轨迹；失败运行记录错误类型与信息，状态标记 failed。
+- 运行清单 `results/train_model/<DATASET>/<run_id>/run_manifest.json` 关联模型、日志、验证账户曲线与动作轨迹（`validation_actions.csv` 显式包含 `date` 列与有序股票列）；失败运行记录错误类型与信息，状态标记 failed。
 - 训练运行产物自动记录训练/验证 CSV 的 `data_hashes` 与共享环境的 `environment_code_sha256`；全量数据集指纹冻结口径以 P2 发布的数据清单为准。
 
 ## 5. 门限调用接口（仅推理）

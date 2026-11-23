@@ -79,21 +79,26 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 
 ## 项目结构
 
-> **注意**：本节随项目开发持续修订；最终目录与产物以 T04/T05 联调及项目计划为准。
+> **注意**：本节随项目开发持续更新；新增模块、脚本或文档时须同步维护本表。
 
 | 路径 | 说明 |
 | --- | --- |
 | `finrl/` | FinRL 库源码（上游代码，含 agents / meta / applications 三层） |
 | `examples/` | 上游教程脚本与 Notebook（快速开始入口） |
-| `docs/` | 项目文档与契约；`docs/小组项目计划v2.0.md` 为现行计划（保留 `v1.2` 历史版）；`docs/upstream/` 归档上游 README |
-| `config/train_model.json` | T04 JSON 实验配置（数据文件名、环境、算法超参数及输出目录） |
-| `scripts/` | 小组脚本入口，包括 `setup_env.ps1` 和 `train_template.py` |
-| `src/train_model/` | T04 数据加载、环境构造、训练、验证及运行追踪模块 |
-| `unit_tests/` | 上游单元测试 |
+| `src/` | 小组自研核心源码（按模块建子目录：`data_pipeline/`、`train_model/`、`backtest/`、`thresholds/`、`baselines/`、`ensemble/`、`evaluation/`；共享环境 `trading_environment.py` 暂留根目录） |
+| `scripts/` | 可直接运行的小组入口脚本（`setup_env.ps1`、`prepare_sse48.py`、`validate_prepared48.py`、`train_template.py`、`backtest.py`、冒烟测试等；不存放文档） |
+| `config/` | 实验、数据与门限 JSON 配置 |
+| `docs/` | 根目录仅保留现行唯一计划 `docs/小组项目计划.md`（旧版通过 Git 追溯）；下设 `modules/`（模块说明）、`contracts/`（接口契约）、`handoffs/`（交接说明）及 `upstream/`（上游归档） |
+| `unit_tests/` | 单元测试与接口/门限/回测回归测试 |
 | `local_test/` | 本地私有测试代码；已忽略，不纳入版本控制 |
 | `requirements-lock.txt` | 权威锁定环境（Python 3.9.13 验证） |
 | `NOTICE.md` / `LICENSE` | 上游致谢与 MIT 许可证 |
 | `results/` `trained_models/` `tensorboard_log/` `datasets/` | 运行产物（不入库，见下节） |
+
+### 目录与文档规范
+
+- **源码与脚本分离**：模块业务代码在 `src/` 下按模块建子目录存放；`scripts/` 下只放置可作为入口运行的脚本，不放置 Markdown 说明文档。
+- **文档分类与命名**：`docs/` 下仅保留最新一版 `小组项目计划.md`；三类小组文档分别归档至 `docs/modules/`（`module_<模块名>.md`）、`docs/contracts/`（`contract_<主题>_v<N>.md`）和 `docs/handoffs/`（`handoff_<主题>_v<N>.md`）。
 
 ## 复现与数据政策
 
@@ -107,8 +112,9 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 
 ## 项目文档
 
-- 现行项目计划：[docs/小组项目计划v2.0.md](docs/小组项目计划v2.0.md)（历史版本：[v1.2](docs/小组项目计划v1.2.md)）
-- 接口交接契约：[docs/P1_P2_回测交接契约_v1.md](docs/P1_P2_回测交接契约_v1.md)、[docs/P1_接口契约_v1.md](docs/P1_接口契约_v1.md)
+- 现行项目计划：[docs/小组项目计划.md](docs/小组项目计划.md)（历史版本通过 Git 追溯）
+- 模块说明：[数据准备](docs/modules/module_data_sse48.md)、[训练模板](docs/modules/module_train_model.md)、[统一回测](docs/modules/module_backtest.md)
+- 接口契约：[P1 接口契约](docs/contracts/contract_p1_train_interface_v1.md)、[P1 与 P2 回测交接契约](docs/contracts/contract_p1_p2_backtest_v1.md)
 - 上游 FinRL 文档：[docs/upstream/README_FinRL.md](docs/upstream/README_FinRL.md)、[官方文档站点](https://finrl.readthedocs.io/)
 
 ## 免责声明
@@ -125,4 +131,4 @@ python scripts/prepare_sse48.py --fetch
 python scripts/backtest.py check-data --data datasets/sse48_baostock_v2/train_data.csv
 ```
 
-数据准备说明见[48股BaoStock数据](docs/README_sse48_baostock_v2.md)，模型与回测接口见[统一回测](docs/README_backtest.md)。原始行情、生成CSV、模型、日志及图表存放在Git忽略目录。
+数据准备说明见[48股BaoStock数据](docs/modules/module_data_sse48.md)，模型与回测接口见[统一回测](docs/modules/module_backtest.md)。原始行情、生成CSV、模型、日志及图表存放在Git忽略目录。

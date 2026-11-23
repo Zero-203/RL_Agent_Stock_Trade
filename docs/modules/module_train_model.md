@@ -1,6 +1,6 @@
 # T04 训练模板
 
-算法注册、参数透传与循环预测约定见 [P1 接口契约 v1](../docs/P1_接口契约_v1.md)；回测侧消费约定见 [P1 与 P2 回测交接契约](../docs/P1_P2_回测交接契约_v1.md)。
+算法注册、参数透传与循环预测约定见 [P1 接口契约 v1](../contracts/contract_p1_train_interface_v1.md)；回测侧消费约定见 [P1 与 P2 回测交接契约](../contracts/contract_p1_p2_backtest_v1.md)。
 
 数据集文件放在 `datasets/<DATASETNAME>/` 下，默认包含配置指定的训练、验证和测试 CSV。训练入口只读取训练集和验证集，不读取测试 CSV。`DATASETNAME` 作为参数传入：
 

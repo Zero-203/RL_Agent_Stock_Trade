@@ -1,10 +1,10 @@
 # P2统一回测框架：复权价格简化实验
 
-新增算法加载、循环状态和门限调用的约定见 [P1 与 P2 回测交接契约 v1](P1_P2_回测交接契约_v1.md)；训练侧接口见 [P1 接口契约 v1](P1_接口契约_v1.md)。
+新增算法加载、循环状态和门限调用的约定见 [P1 与 P2 回测交接契约 v1](../contracts/contract_p1_p2_backtest_v1.md)；训练侧接口见 [P1 接口契约 v1](../contracts/contract_p1_train_interface_v1.md)。
 
-P2 本次需求、接入约定和联调结果见 [P2 回测更新交付](P2_回测更新交付_v1.md)。
+P2 本次需求、接入约定和联调结果见 [P2 回测更新交付](../handoffs/handoff_p2_backtest_update_v1.md)。
 
-当前数据版本为`sse48_baostock_v2`，48只股票的行情、状态和因子均来自BaoStock。交接说明见`docs/README_sse48_baostock_v2.md`，当前名单与指纹见`config/sse48_baostock_v2_universe.json`。
+当前数据版本为`sse48_baostock_v2`，48只股票的行情、状态和因子均来自BaoStock。交接说明见`docs/modules/module_data_sse48.md`，当前名单与指纹见`config/sse48_baostock_v2_universe.json`。
 
 
 当前更新基于 P1 的 `train_module` 提交 `d51a0771906de109fc95ac48adda463e9aaa5d0a`，按项目计划 v2.0 接入六算法白名单、循环状态及推理门限。本模块使用同一套复权价格观察、成交和估值，持仓数量是模拟单位；不在此基础上再次派发现金分红、送股或换股权益。不是实盘交易系统。

@@ -2,7 +2,7 @@
 
 日期：2026-11-16。基于远程 `train_module` 提交 `d51a0771906de109fc95ac48adda463e9aaa5d0a`；本地分支 `codex/backtest-thresholds`。
 
-依据：[项目计划 v2.0](小组项目计划v2.0.md)、[P1/P2 交接契约](P1_P2_回测交接契约_v1.md)、[P1 接口契约](P1_接口契约_v1.md)。本文件补充 P2 的具体接口决定；正式算法、参数和第二周联调结论仍由对应负责人登记。
+依据：[小组项目计划](../小组项目计划.md)、[P1/P2 交接契约](../contracts/contract_p1_p2_backtest_v1.md)、[P1 接口契约](../contracts/contract_p1_train_interface_v1.md)。本文件补充 P2 的具体接口决定；正式算法、参数和第二周联调结论仍由对应负责人登记。
 
 ## 1. 更新后的需求与职责
 
@@ -64,7 +64,7 @@ apply_threshold(
 | 独立重复回放 | 四算法account/actions/holdings/trades/metrics字节相同；循环状态从头重置 |
 | 正式数据/测试绩效 | 本次不执行正式测试绩效；不把接口测试视为策略有效性结论 |
 
-重现命令见 [README_backtest](README_backtest.md)。机器可读报告为本地 `results/interface_smoke/latest_report.json`。本次为缺少的 `sb3-contrib` 安装了锁定版2.7.1；未改动其他依赖。当前本机torch为2.8.0，不等同于锁文件中的2.8.0+cu126，因此本报告仅证明本机CPU接口联调，不声明CUDA或云端环境验收通过。
+重现命令见 [module_backtest](../modules/module_backtest.md)。机器可读报告为本地 `results/interface_smoke/latest_report.json`。本次为缺少的 `sb3-contrib` 安装了锁定版2.7.1；未改动其他依赖。当前本机torch为2.8.0，不等同于锁文件中的2.8.0+cu126，因此本报告仅证明本机CPU接口联调，不声明CUDA或云端环境验收通过。
 
 ## 5. 反馈和后续关口
 
