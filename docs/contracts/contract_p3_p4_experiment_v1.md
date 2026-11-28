@@ -27,6 +27,14 @@ P3 编写简单门限，P4 在其原有 6 个 SAC/TQC 模型上运行 S1/T1；P3
 3. 任一所需运行缺失、失败或 Sharpe 为 `null`、非有限值，候选无效。若所有候选均无效，记录未能选出。与最高有效均值之差不超过 `1e-9` 视作并列，取较小的 `q_min`。容差边界按 [P4 实际选优代码](https://github.com/Zero-203/RL_Agent_Stock_Trade/blob/5aa6ae5e/src/thresholds/selection.py) 的 `<=`。六模型汇总是 P3 提案，待双方确认。P4 已登记的 Critic 选择按各算法分别进行。
 4. 两人先确认候选和选择规则，再开发、试跑和正式验证；选出的具体门限由验证结果决定。P5 收齐十二个候选并冻结选中模型后，按计划做测试回测。
 
+## P3 本机准备核验（2026-11-28）
+
+- 数据来自 P4 归档的训练、验证行情及对应指数。四份 CSV 的 SHA256 均匹配 P2 的 `config/sse48_baostock_v2_universe.json`，按日证券顺序与冻结的 48 股名单一致。训练期 965 日、46,320 条；验证期 485 日、23,280 条。公共入口 `scripts/backtest.py check-data` 两次均返回 `input_compatible=true`，缺失列及非有限数值行均为零。
+- 本机使用仓库下的 `.venv`，Python 3.9.13。以 P4 提交 `5aa6ae5e` 的 `requirements-lock.txt` 安装并逐项核验 179 个固定版本，包含 SB3 / sb3-contrib 2.7.1 和 PyTorch 2.8.0+cu126。补齐安装工具 setuptools 80.9.0 满足 ccxt 要求；FinRL 0.3.8 可编辑安装，ElegantRL 0.3.10 来源提交 `24228304867bdc80165de435a598ef90b1893598`。`python -m pip check` 通过。
+- P3 工作副本的共享环境与 FinRL 基类文件 SHA256 分别为 `1533394fc3ea7c295765df25b3782f676766537f6ec87922d681a19de6525ce9`、`78d0151edd4637299250e196b966d22715f2ebbfc335985606718d53c4b58d64`，均与 P4 记录一致。
+- CPU 的 LSTM 前向及反向运算通过。本机 RTX 5080 Laptop 的计算能力为 sm_120，锁定的 CUDA 12.6 包最高支持 sm_90。CUDA 可见，实际运算报 `no kernel image is available`。建议在共同确认后先显式使用 CPU 做 pilot，以耗时决定继续使用 CPU 或在兼容 GPU 上使用同一套依赖，并在运行清单记录实际设备。
+- 可在本机 `temp/p3-preflight/` 查看 `environment_checks.json`、`data_checks.json`、`train_check.json`、`val_check.json`。本次准备仅执行依赖、数据及基础运算核验；模型 smoke、pilot、正式训练和测试集回测均留在后续阶段。
+
 ## 确认记录
 
 | 项目 | 当前记录 |
