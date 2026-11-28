@@ -32,13 +32,31 @@ P3 编写简单门限，P4 在其原有 6 个 SAC/TQC 模型上运行 S1/T1；P3
 - 数据来自 P4 归档的训练、验证行情及对应指数。四份 CSV 的 SHA256 均匹配 P2 的 `config/sse48_baostock_v2_universe.json`，按日证券顺序与冻结的 48 股名单一致。训练期 965 日、46,320 条；验证期 485 日、23,280 条。公共入口 `scripts/backtest.py check-data` 两次均返回 `input_compatible=true`，缺失列及非有限数值行均为零。
 - 本机使用仓库下的 `.venv`，Python 3.9.13。以 P4 提交 `5aa6ae5e` 的 `requirements-lock.txt` 安装并逐项核验 179 个固定版本，包含 SB3 / sb3-contrib 2.7.1 和 PyTorch 2.8.0+cu126。补齐安装工具 setuptools 80.9.0 满足 ccxt 要求；FinRL 0.3.8 可编辑安装，ElegantRL 0.3.10 来源提交 `24228304867bdc80165de435a598ef90b1893598`。`python -m pip check` 通过。
 - P3 工作副本的共享环境与 FinRL 基类文件 SHA256 分别为 `1533394fc3ea7c295765df25b3782f676766537f6ec87922d681a19de6525ce9`、`78d0151edd4637299250e196b966d22715f2ebbfc335985606718d53c4b58d64`，均与 P4 记录一致。
-- CPU 的 LSTM 前向及反向运算通过。本机 RTX 5080 Laptop 的计算能力为 sm_120，锁定的 CUDA 12.6 包最高支持 sm_90。CUDA 可见，实际运算报 `no kernel image is available`。建议在共同确认后先显式使用 CPU 做 pilot，以耗时决定继续使用 CPU 或在兼容 GPU 上使用同一套依赖，并在运行清单记录实际设备。
+- P4 参考环境的 CPU LSTM 前向及反向运算通过。RTX 5080 Laptop 的计算能力为 sm_120，P4 的 CUDA 12.6 包最高支持 sm_90。该环境的 CUDA 设备可见，但实际运算报 `no kernel image is available`。
 - 可在本机 `temp/p3-preflight/` 查看 `environment_checks.json`、`data_checks.json`、`train_check.json`、`val_check.json`。本次准备仅执行依赖、数据及基础运算核验；模型 smoke、pilot、正式训练和测试集回测均留在后续阶段。
+
+### P3 的 5080 训练环境
+
+本机 GPU 训练解释器为 `temp/p3-5080/venv/Scripts/python.exe`，后续 P3 两种算法均显式选择 `device=cuda`。作为对照的 `.venv` 继续使用 P4 的锁定版本。
+
+| 核验项 | 2026-11-28 实测结果 |
+| --- | --- |
+| 运行环境 | Windows、Python 3.9.13、RTX 5080 Laptop（sm_120）、驱动 616.64、PyTorch 2.8.0+cu128。SB3、sb3-contrib 均为 2.7.1。 |
+| 依赖差异 | 逐项比对 P4 的 179 个固定版本，178 项相同，唯一差异是 torch 的 CUDA 构建从 cu126 换为 cu128。`python -m pip check` 通过。 |
+| GPU 运算 | 固定种子 42，用合成输入（8 个时间步、4 个样本、481 个特征）运行 LSTM，再映射为 48 维输出。在 cuda:0 完成三次前向、反向及 Adam 参数更新，梯度均为有限值，LSTM 权重最大改变量为 0.00090149。 |
+| 安装包指纹 | `torch-2.8.0+cu128-cp39-cp39-win_amd64.whl` 的 SHA256 与 PyTorch 官方 wheel 索引一致，为 `fca71fd04bf524a54370386b85e2e89840c2bbc86dc2a8df2aadedd3bba5645f`。 |
+
+可用以下命令在本机复验。验收脚本使用合成张量，结果写入 `temp/p3-5080/gpu_checks.json`。正式训练时应在各 run 的清单中记录实际设备与构建版本。
+
+```powershell
+& .\temp\p3-5080\venv\Scripts\python.exe -m pip check
+& .\temp\p3-5080\venv\Scripts\python.exe .\temp\p3-5080\verify_gpu.py
+```
 
 ## 确认记录
 
 | 项目 | 当前记录 |
 | --- | --- |
-| P3 准备依据 | 2026-11-28，P3 负责人要求向 P4 实际配置对齐。 |
-| P4 对本稿的回复 | 待填实际回复、日期及修订项。重点确认简单门限候选、六模型汇总、无效及并列规则。 |
+| P3 准备依据 | 2026-11-28，P3 负责人要求向 P4 实际配置对齐，并明确使用自己的 RTX 5080 Laptop 训练，同意采用 PyTorch 2.8.0+cu128。 |
+| P4 对本稿的回复 | 待填实际回复、日期及修订项。请核对种子、步数预算、简单门限候选、六模型汇总、无效及并列规则，并确认记录两组的设备及 CUDA 构建差异。 |
 | 共同冻结版本 | 双方同意后登记实际日期、协议版本及对应提交，再启动 P3 开发。 |
