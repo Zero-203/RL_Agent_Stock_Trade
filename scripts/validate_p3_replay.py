@@ -1,4 +1,4 @@
-"""Verify a P3 smoke/pilot model against its recorded validation trajectory."""
+"""Verify a trained P3 model against its recorded validation trajectory."""
 import argparse
 import json
 import sys
@@ -67,13 +67,17 @@ def check_lstm(model, config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
+    parser.add_argument("--output-root", type=Path, default=ROOT / "results/p3_validation")
+    parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--equal-weight", type=Path)
     args = parser.parse_args()
     run = json.loads(args.manifest.read_text(encoding="utf-8"))
     cfg, files = run["effective_config"], run["artifacts"]
-    if cfg["run_type"] not in ("smoke", "pilot") or cfg["algorithm"] not in ("ppo", "recurrentppo"):
-        raise ValueError("Expected a P3 smoke or pilot run")
-    result = run_backtest(files["model_zip"], cfg["data_paths"]["val_csv"], ROOT / "results/p3_validation",
-                          split="validation", device=cfg["device"])
+    if run["status"] != "completed" or cfg["algorithm"] not in ("ppo", "recurrentppo"):
+        raise ValueError("Expected a completed P3 training run")
+    result = run_backtest(files["model_zip"], cfg["data_paths"]["val_csv"], args.output_root,
+                          split="validation", device=cfg["device"], benchmark_path=args.benchmark,
+                          baselines={"equal_weight": args.equal_weight} if args.equal_weight else None)
     output = Path(result["output"])
     def read(path):
         return pd.read_csv(path, float_precision="round_trip").set_index("date")
