@@ -2,7 +2,7 @@
 
 2026-11-28 交付 P5。P3 已在 RTX 5080 Laptop 上完成全部六个模型，每模型请求 100,000 环境步，实际采样 100,352 步。每份模型均通过独立验证回放，23,232 个逐股成交量与训练入口完全相同，逐日账户价值最大绝对差低于 7 × 10⁻¹⁰。
 
-本次本地交付包为 `results/p3_stage3/P3_validation_handoff.zip`，SHA256 为 `7b54c5119181b3261127db2c0fd76457ae023e86e7a80a459f7503baa377dd0c`。包内 191 个清单条目均已独立复核。脚本见[打包入口](../../scripts/package_p3_validation.py)及[简单门限选择入口](../../scripts/select_p3_simple.py)。以下相对文件名指交付包内的文件。
+P5 可下载 [P3 正式模型验证交接包](../../final_deliverables/P3/P3_validation_handoff.zip)，SHA256 为 `7b54c5119181b3261127db2c0fd76457ae023e86e7a80a459f7503baa377dd0c`。包内 191 个清单条目均已独立复核。脚本见[打包入口](../../scripts/package_p3_validation.py)及[简单门限选择入口](../../scripts/select_p3_simple.py)。以下相对文件名指交付包内的文件。
 
 P5 按 P5_validation_candidates.csv 核对 12 个无门限正式候选。表按角色、算法和种子排列，选中模型由 P5 记录并冻结。P3 模型位于各子目录的 model/，原始清单保留生成时的本机路径。P4 模型来源和指纹见候选表。
 
