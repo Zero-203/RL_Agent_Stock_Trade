@@ -152,7 +152,7 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(m2.calls[1][0], 1)
         self.assertFalse(m2.calls[1][1])
 
-    def test_threshold_unavailable_and_passthrough(self):
+    def test_inference_threshold_contract_and_training_guard(self):
         from train_model.runner import run_training
         action = np.array([0.5, -0.5], dtype=float)
         result, info = apply_threshold(action, None, None)
@@ -164,7 +164,7 @@ class InterfaceTests(unittest.TestCase):
             apply_threshold(np.array([[0.5, -0.5]]), None, None)
         with self.assertRaises(ValueError):
             apply_threshold(np.array([2.0, 0.0]), None, None)
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaisesRegex(ValueError, "q_min"):
             apply_threshold(action, "simple", {"threshold": 0.1})
         with self.assertRaises(ValueError):  # P4 critic is implemented; empty config is rejected
             apply_threshold(action, "critic", {})

@@ -128,6 +128,46 @@ class ThresholdTests(unittest.TestCase):
         _, actions, _, _ = runner.replay(ConstantModel(raw), self.environment(cfg=cfg), ["AAA", "BBB"])
         np.testing.assert_array_equal(actions.requested_shares.iloc[:2], (raw * 100).astype(int))
 
+    def test_simple_signed_boundaries_and_config(self):
+        at = np.float32(.05)
+        below = np.nextafter(at, np.float32(0))
+        raw = np.array([-1, -at, -below, 0, below, at, 1], dtype=np.float32)
+        filtered, info = runner.apply_threshold(raw, "simple", {"q_min": 5}, hmax=100)
+        np.testing.assert_array_equal(info["accepted"], [True, True, False, False, False, True, True])
+        np.testing.assert_array_equal(filtered, [-1, -at, 0, 0, 0, at, 1])
+        self.assertEqual(filtered.dtype, np.float32)
+        for config in ({}, {"q_min": True}, {"q_min": 1.5}, {"q_min": -1}, {"q_min": 2, "other": 1}):
+            with self.subTest(config=config), self.assertRaisesRegex(ValueError, "q_min"):
+                runner.apply_threshold(raw, "simple", config, hmax=100)
+
+    def test_simple_one_reproduces_actual_orders_and_balances(self):
+        model = ConstantModel([.29, -.009])
+        cfg = {**env_config(), "hmax": 100}
+        args = (model, self.environment(cfg=cfg), ["AAA", "BBB"])
+        account, actions, holdings, trades = runner.replay(*args)
+        account_1, actions_1, holdings_1, trades_1 = runner.replay(
+            model, self.environment(cfg=cfg), args[2], threshold_mode="simple", threshold_config={"q_min": 1})
+        for left, right in [(account, account_1), (holdings, holdings_1), (trades, trades_1)]:
+            pd.testing.assert_frame_equal(left, right)
+        for column in ("requested_shares", "executed_shares"):
+            pd.testing.assert_series_equal(actions[column], actions_1[column])
+
+    def test_simple_block_does_not_prevent_risk_liquidation(self):
+        data = data_fixture(periods=4)
+        day = data.date.unique()[1]
+        data.loc[data.date == day, "turbulence"] = 100
+        data.loc[(data.date == day) & (data.tic == "AAA"), "tradable"] = False
+        model = ConstantModel([0, 0])
+        with patch.object(model, "predict", side_effect=[(np.array(a), None) for a in
+                                                        ([1, 1], [.01, -.01], [0, 0])]):
+            _, actions, _, _ = runner.replay(
+                model, self.environment(data, {**env_config(), "turbulence_threshold": 5}),
+                ["AAA", "BBB"], threshold_mode="simple", threshold_config={"q_min": 5})
+        blocked = actions[actions.date == day].set_index("tic")
+        self.assertFalse(blocked.threshold_accepted.any())
+        self.assertEqual(blocked.loc["AAA", "executed_shares"], 0)
+        self.assertLess(blocked.loc["BBB", "executed_shares"], 0)
+
     def test_condition_identity_freezes_parameters_and_implementation(self):
         a = runner.threshold_identity("simple", {"x": 1, "y": 2}, "impl1")
         self.assertEqual(a, runner.threshold_identity("simple", {"y": 2, "x": 1}, "impl1"))
@@ -231,13 +271,16 @@ class ThresholdTests(unittest.TestCase):
             self.assertEqual(result["status"], "completed")
             metrics = json.loads((Path(result["output"]) / "metrics.json").read_text())["strategy"]
             self.assertEqual(metrics["threshold_asset_rejection_rate"], 0)
-            with self.assertRaises(NotImplementedError):
+            simple = runner.run_backtest(model_path, self.directory / "data.csv", self.directory / "runs",
+                                         split="validation", threshold_mode="simple", threshold_config={"q_min": 5})
+            self.assertEqual(simple["status"], "completed")
+            with self.assertRaisesRegex(ValueError, "q_min"):
                 runner.run_backtest(model_path, self.directory / "data.csv", self.directory / "runs",
-                                    split="validation", threshold_mode="simple", threshold_config={"q_min": 5})
+                                    split="validation", threshold_mode="simple", threshold_config={"q_min": 0})
         failed = [json.loads(p.read_text()) for p in (self.directory / "runs").glob("*/run_manifest.json")
                   if json.loads(p.read_text())["status"] == "failed"]
         self.assertEqual(len(failed), 1)
-        self.assertEqual(failed[0]["threshold_config"], {"q_min": 5})
+        self.assertEqual(failed[0]["threshold_config"], {"q_min": 0})
         self.assertTrue(failed[0]["threshold_implementation_sha256"])
 
 

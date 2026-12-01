@@ -144,7 +144,7 @@ def _threshold_diagnostics(info, mode, raw_action, action):
 
 def apply_threshold(raw_action, threshold_mode, threshold_config, critic=None, *,
                     obs=None, model=None, hmax=None, ordered_tickers=None, algorithm=None):
-    """Map raw model actions to post-threshold actions; fail explicitly if unimplemented."""
+    """Map raw model actions to post-threshold actions and audit diagnostics."""
     arr = np.asarray(raw_action)
     if arr.ndim != 1:
         raise ValueError("Invalid action vector passed to apply_threshold")
@@ -155,10 +155,8 @@ def apply_threshold(raw_action, threshold_mode, threshold_config, critic=None, *
     if threshold_mode == "critic":
         from thresholds.critic import apply_critic_threshold
         return apply_critic_threshold(arr, threshold_config, model=model, obs=obs, algorithm=algorithm)
-    raise NotImplementedError(
-        f"Threshold mode '{threshold_mode}' is not implemented in this build; "
-        "simple threshold is provided by P3."
-    )
+    from thresholds.simple import apply_simple_threshold
+    return apply_simple_threshold(arr, threshold_config, hmax)
 
 
 def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=None, *, algorithm=None):
