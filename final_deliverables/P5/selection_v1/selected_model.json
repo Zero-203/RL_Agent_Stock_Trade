@@ -1,0 +1,26 @@
+{
+  "algorithm": "ppo",
+  "seed": 2024,
+  "split": "validation",
+  "threshold_mode": "none",
+  "sharpe": -0.04464211325765066,
+  "recomputed_sharpe": -0.04464211325765065,
+  "model_sha256": "a3316483087057aa7fb60d4ecbbe8d7394a7bffabfca8ca8b3214137bc0353d9",
+  "data_sha256": "2a4d08b68780019f93a398169378a75fa048a5a59e28b99586a2bea829d8bf4d",
+  "model_path": "final_deliverables/P3/P3_validation_handoff.zip!P3/ppo_s2024/model/ppo_s2024_t100k_lr0p00025_n512_b64_ent0p01.zip",
+  "validation_path": "final_deliverables/P3/P3_validation_handoff.zip!P3/ppo_s2024/validation",
+  "account_sha256": "67fef448cbd477ba5930f2da2c209e15d805b24d933ea98773c22af05b64d5ad",
+  "metrics_sha256": "7b130fa0c21e8e6d265319df4563e5c709522c2957607593aad1e2b24be9e4ea",
+  "manifest_sha256": "3d7625102d17d42ea626828ff6bda92d1328d6b9f53099b84023f966f8eedd60",
+  "environment_code_sha256": {
+    "shared_environment": "1533394fc3ea7c295765df25b3782f676766537f6ec87922d681a19de6525ce9",
+    "finrl_environment": "78d0151edd4637299250e196b966d22715f2ebbfc335985606718d53c4b58d64"
+  },
+  "within_tolerance": true,
+  "selected": true,
+  "status": "frozen",
+  "frozen_at_utc": "2026-12-07T10:56:19.520368+00:00",
+  "protocol": "docs/contracts/contract_p5_selection_v1.md",
+  "protocol_sha256": "a6266047cec940f92c8063942aad3869cc808e6835fa31c0fd8503084adc1fee",
+  "reason": "Highest validation Sharpe"
+}

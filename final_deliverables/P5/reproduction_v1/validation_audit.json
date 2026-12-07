@@ -1,0 +1,1027 @@
+{
+  "split": "validation",
+  "checked_at_utc": "2026-12-07T11:08:05.238994+00:00",
+  "audit_platform": "macOS-27.2.1-arm64-arm-64bit",
+  "audit_machine": "arm64",
+  "frozen_at_utc": "2026-12-07T10:56:19.520368+00:00",
+  "frozen_model_sha256": "a3316483087057aa7fb60d4ecbbe8d7394a7bffabfca8ca8b3214137bc0353d9",
+  "selection_record_sha256": "1c0d85c5c9b7317eac1c2a2e6afd83f64bdf3834fb71f9e694b427c5c8814a27",
+  "comparison_sha256": "b23284f648bfe5a2a41e7166b9dba6404e81ad3af983bc016b9168f1c87e8a90",
+  "archive_checks": {
+    "simple": {
+      "mean_sharpe": {
+        "10": -0.12882178166458172,
+        "5": -0.1294067646858654,
+        "2": -0.12910938451128354
+      },
+      "selected_q_min": 10
+    },
+    "critic": {
+      "sac": {
+        "mean_sharpe": {
+          "0.0": -0.14929391289860347,
+          "0.11": null,
+          "0.26": null,
+          "0.34": null
+        },
+        "selected_delta": 0.0,
+        "undefined": 7
+      },
+      "tqc": {
+        "mean_sharpe": {
+          "0.0": -0.11459395639498994,
+          "1.4": null,
+          "1.9": null,
+          "2.1": null
+        },
+        "selected_delta": 0.0,
+        "undefined": 6
+      }
+    },
+    "baseline": {
+      "metrics": {
+        "equal_weight": {
+          "observations": 485,
+          "return_intervals": 484,
+          "initial_value": 1000000.0,
+          "final_value": 1025374.3914312203,
+          "total_return": 0.025374391431220333,
+          "annual_return": 0.01313210473543529,
+          "annual_volatility": 0.17156721037997305,
+          "max_drawdown": -0.21972179963411664,
+          "sharpe": 0.16176366170418155,
+          "risk_free_rate": 0.0,
+          "annualization": 252
+        },
+        "market_index": {
+          "observations": 485,
+          "return_intervals": 484,
+          "initial_value": 1000000.0,
+          "final_value": 723301.8363931836,
+          "total_return": -0.2766981636068164,
+          "annual_return": -0.1552014430167106,
+          "annual_volatility": 0.2010772677666253,
+          "max_drawdown": -0.43008379560092025,
+          "sharpe": -0.7380227973766725,
+          "risk_free_rate": 0.0,
+          "annualization": 252
+        }
+      },
+      "fees": 997.0898573396546,
+      "residual_cash": 1913.052803005762,
+      "holdings": 23280,
+      "trades": 48,
+      "max_account_error": 4.656612873077393e-10
+    }
+  },
+  "replay_count": 24,
+  "diagnoses": {
+    "consistent_with_cash_limited_tie_order": 16,
+    "archive_actions_unavailable": 6,
+    "identical_fills": 2
+  },
+  "replay_top_candidate": {
+    "algorithm": "ppo",
+    "seed": 2024,
+    "sharpe": -0.04471825219147008,
+    "model_sha256": "a3316483087057aa7fb60d4ecbbe8d7394a7bffabfca8ca8b3214137bc0353d9"
+  },
+  "replay_runs": [
+    {
+      "algorithm": "ppo",
+      "seed": 2024,
+      "mode": "none",
+      "manifest_sha256": "baafff70297fab22829f0c83af5fd84d86184d6c9896303dd583f37a79505f8f",
+      "model_sha256": "a3316483087057aa7fb60d4ecbbe8d7394a7bffabfca8ca8b3214137bc0353d9",
+      "account_sha256": "b072536544141c3ba433819a2d278b5ef019e4e6cc6978d30b09ce2ba7033c38",
+      "actions_sha256": "698eb55cdd66d5077301966cfc3207f470d3be12503228e3476f8a75aa353818",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 887150.2275515856,
+        "total_return": -0.11284977244841432,
+        "annual_return": -0.06044080860045227,
+        "annual_volatility": 0.3115605169892305,
+        "max_drawdown": -0.4346400524201377,
+        "sharpe": -0.04471825219147008,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1122.6479697942395,
+        "trade_count": 491,
+        "mean_gross_exposure": 0.9939902348915028,
+        "gross_turnover": 1.1226479697942395,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.044718252191470076
+      }
+    },
+    {
+      "algorithm": "ppo",
+      "seed": 2026,
+      "mode": "none",
+      "manifest_sha256": "1e7bee9caf26c1af97d40ff08110adc060395f4c76c07fa3c24e6095a6106eb7",
+      "model_sha256": "fd55690d37f16ba844e3409bb99103e56d3e8b067777adcdb2398d32e0a32d8a",
+      "account_sha256": "d600dbdf69b1a863820345b53a50ef7c36e96f1d6f42f26de593c5007cc4a090",
+      "actions_sha256": "0cb67f9a9d10389577d887136977959fd05cd633f3f70853884d6fa46bea5534",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 800292.4635079555,
+        "total_return": -0.19970753649204442,
+        "annual_return": -0.10951753836385479,
+        "annual_volatility": 0.2562396084366962,
+        "max_drawdown": -0.42110040644052327,
+        "sharpe": -0.3244842028690762,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 14451.177460752688,
+        "trade_count": 5534,
+        "mean_gross_exposure": 0.9841615944940271,
+        "gross_turnover": 14.451177460752696,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.3244842028690762
+      }
+    },
+    {
+      "algorithm": "ppo",
+      "seed": 42,
+      "mode": "none",
+      "manifest_sha256": "abe66e576fbe5cc21d99225d292a1bd013e5cc22da4592aeea25d63f8478de0a",
+      "model_sha256": "398b105e076c005e07eeea86ae05e95c9a163d6c40cf2f36c11580eb7cdea1cc",
+      "account_sha256": "268f8d48784b5c05057619c8d5a636187e5a3153a8c350751979acbeb3bad325",
+      "actions_sha256": "7782da3ecceb7f14dee72615495fd128a09e56235f5ab02b49945587b99f13b9",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 786774.7862672996,
+        "total_return": -0.21322521373270042,
+        "annual_return": -0.1173808087938828,
+        "annual_volatility": 0.2241033824911805,
+        "max_drawdown": -0.40156157019778616,
+        "sharpe": -0.445211867529406,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 4853.120821067385,
+        "trade_count": 4470,
+        "mean_gross_exposure": 0.9819727750001657,
+        "gross_turnover": 4.853120821067389,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.445211867529406
+      }
+    },
+    {
+      "algorithm": "recurrentppo",
+      "seed": 2024,
+      "mode": "none",
+      "manifest_sha256": "87a556c91818fb9cdfa184636690880a487b5f412010da517aaed0c8f830292e",
+      "model_sha256": "e9a99f5c17b61bdd51fd91f6ae1b3093fac66d5c9c89ba3356bc51c812abea47",
+      "account_sha256": "e9226414dfead536e888aa63f04b62c32edeb219cdd5b55edce575ec04aa2ebc",
+      "actions_sha256": "a7fd30581b6d508a0760bf9899b36c52a74b0c020270b6ea4f5a8c127f8a5444",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 873711.7983621295,
+        "total_return": -0.12628820163787047,
+        "annual_return": -0.06787812660489068,
+        "annual_volatility": 0.2794057500402358,
+        "max_drawdown": -0.4067540597890934,
+        "sharpe": -0.11214873768431743,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 4307.93281586294,
+        "trade_count": 5813,
+        "mean_gross_exposure": 0.991855135146354,
+        "gross_turnover": 4.30793281586294,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.11214873768431745
+      }
+    },
+    {
+      "algorithm": "recurrentppo",
+      "seed": 2026,
+      "mode": "none",
+      "manifest_sha256": "11b6f4b3284c940f19d5060af254edfc00af40f19208c3eb0d9dfbbc4b6d4990",
+      "model_sha256": "f689fb52b1a407ad684c4ed17428b917a2d194c4897dade205acc82cb6a40d04",
+      "account_sha256": "eee232a54d510ac08f1011a1263615ac6f32fc7abf025be25764aad0daf2ac5e",
+      "actions_sha256": "cdb4a40e6c4cc97ab60afe9dba94b9bc55cc9909c7ba1bbf437ea5a089f955dd",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 846427.0544262654,
+        "total_return": -0.15357294557373458,
+        "annual_return": -0.08314916637751912,
+        "annual_volatility": 0.3134323178465839,
+        "max_drawdown": -0.45972138846052013,
+        "sharpe": -0.12065857863982486,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1281.7691550717254,
+        "trade_count": 1721,
+        "mean_gross_exposure": 0.9934904916859463,
+        "gross_turnover": 1.2817691550717252,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.12065857863982488
+      }
+    },
+    {
+      "algorithm": "recurrentppo",
+      "seed": 42,
+      "mode": "none",
+      "manifest_sha256": "7d622be5a3f68cd4ec7ea9748e4445af0086563252027b2d4f4133b06a537807",
+      "model_sha256": "0a1e2767f06388d2afdcdc7af1c68e544165e4003c9b5619bbc978c9a75d7449",
+      "account_sha256": "2a35fa99a6197f6b056e0ac4f2c790410d15f9b8646b395379f314b29097901b",
+      "actions_sha256": "6e0ee437f915fdc46be7b7ab7d2da765829d40b39ca47b40cf83e6ad7fd88e40",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 824645.2321719239,
+        "total_return": -0.17535476782807613,
+        "annual_return": -0.0955104394623557,
+        "annual_volatility": 0.25872974246958774,
+        "max_drawdown": -0.46023524174112074,
+        "sharpe": -0.25925659959534825,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 13266.127806729484,
+        "trade_count": 4318,
+        "mean_gross_exposure": 0.9836352188378499,
+        "gross_turnover": 13.266127806729479,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.2592565995953483
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2024,
+      "mode": "critic",
+      "manifest_sha256": "28466108d483ede47a0e5985e3553b2c144ad986b8ecd79e8dd08088e299bf75",
+      "model_sha256": "d377e7b390a8fc1820489ea3021c5baee74a116567591d09cfb8e6efe01b49d5",
+      "account_sha256": "2c1393f7c884a2bf7f5ca75c0d87639396b12e91b632c7d451d3259e4b21e7cb",
+      "actions_sha256": "b78d73e0599577c715cb9fc282c6c2e0f16c3a586c2891d49bc8de353c7edcf3",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 852697.1535295962,
+        "total_return": -0.14730284647040381,
+        "annual_return": -0.07961920619281593,
+        "annual_volatility": 0.3122968796107437,
+        "max_drawdown": -0.45640925639866214,
+        "sharpe": -0.10997711156428028,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0000607231689,
+        "trade_count": 81,
+        "mean_gross_exposure": 0.9947926500587331,
+        "gross_turnover": 0.9990000607231688,
+        "threshold_asset_rejection_rate": 0.010330578512396695,
+        "threshold_vector_rejection_rate": 0.010330578512396695,
+        "independent_sharpe": -0.10997711156428028
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2024,
+      "mode": "none",
+      "manifest_sha256": "91ae4e77766aec4cc953af6538d41422d60089f6047b27f46767f3a95933eb06",
+      "model_sha256": "d377e7b390a8fc1820489ea3021c5baee74a116567591d09cfb8e6efe01b49d5",
+      "account_sha256": "2c1393f7c884a2bf7f5ca75c0d87639396b12e91b632c7d451d3259e4b21e7cb",
+      "actions_sha256": "caee2e4f15f7813815c89185ef3661aa567fe6dbe9f27915942f71ba2f0addb1",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 852697.1535295962,
+        "total_return": -0.14730284647040381,
+        "annual_return": -0.07961920619281593,
+        "annual_volatility": 0.3122968796107437,
+        "max_drawdown": -0.45640925639866214,
+        "sharpe": -0.10997711156428028,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0000607231689,
+        "trade_count": 81,
+        "mean_gross_exposure": 0.9947926500587331,
+        "gross_turnover": 0.9990000607231688,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.10997711156428028
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2024,
+      "mode": "simple",
+      "manifest_sha256": "942e2c2d6ef70b0bd730af570a74f60c3b675e6ebe745b445be030b149f194a4",
+      "model_sha256": "d377e7b390a8fc1820489ea3021c5baee74a116567591d09cfb8e6efe01b49d5",
+      "account_sha256": "1aa566c80ad3154089363a0cf24d20381e46a82d7ec8da300e750a7d10cc9907",
+      "actions_sha256": "c5ca0a82075a9685543923be1aa523f7020930b122126a26c24f69ddf2b4a654",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 852837.616025533,
+        "total_return": -0.14716238397446701,
+        "annual_return": -0.07954027091357403,
+        "annual_volatility": 0.31223357254414064,
+        "max_drawdown": -0.456404273977712,
+        "sharpe": -0.10978727395754004,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0007093859062,
+        "trade_count": 77,
+        "mean_gross_exposure": 0.9947922318217697,
+        "gross_turnover": 0.9990007093859063,
+        "threshold_asset_rejection_rate": 0.0625,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.10978727395754004
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2026,
+      "mode": "critic",
+      "manifest_sha256": "52553bf90bafbd5de94fbbd7bbb722f4515ade82573b996edc603788438b0d4d",
+      "model_sha256": "35d6ac6ff4a76beae419d68d3a0dbaca88080576baa2ddae6da0561a1ee7493d",
+      "account_sha256": "73e9d74a76f05c2aabbe94dc6b122b33011ce45841af3fb6aab1a54b8c4fbc3a",
+      "actions_sha256": "10a5fd4b6b56ffb87c0106c6f1dd76f20ffe4b083f67e6e072277a24e22d2897",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 862677.7862224862,
+        "total_return": -0.13732221377751386,
+        "annual_return": -0.07402584379673814,
+        "annual_volatility": 0.3099247754739173,
+        "max_drawdown": -0.4469288955227637,
+        "sharpe": -0.09363889884386849,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 998.999845211076,
+        "trade_count": 77,
+        "mean_gross_exposure": 0.9948376461465872,
+        "gross_turnover": 0.998999845211076,
+        "threshold_asset_rejection_rate": 0.01859504132231405,
+        "threshold_vector_rejection_rate": 0.01859504132231405,
+        "independent_sharpe": -0.09363889884386849
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2026,
+      "mode": "none",
+      "manifest_sha256": "2200ad1c26e939470f27a1bbca5c5abb10dd43e520b2b7641ccd8c154e65a6e3",
+      "model_sha256": "35d6ac6ff4a76beae419d68d3a0dbaca88080576baa2ddae6da0561a1ee7493d",
+      "account_sha256": "73e9d74a76f05c2aabbe94dc6b122b33011ce45841af3fb6aab1a54b8c4fbc3a",
+      "actions_sha256": "e13db55c719498b9100e912433f4397a7c553176428ead4d1fe316f5f8338704",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 862677.7862224862,
+        "total_return": -0.13732221377751386,
+        "annual_return": -0.07402584379673814,
+        "annual_volatility": 0.3099247754739173,
+        "max_drawdown": -0.4469288955227637,
+        "sharpe": -0.09363889884386849,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 998.999845211076,
+        "trade_count": 77,
+        "mean_gross_exposure": 0.9948376461465872,
+        "gross_turnover": 0.998999845211076,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.09363889884386849
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 2026,
+      "mode": "simple",
+      "manifest_sha256": "eec2516e5d840dd33b65c7212fe6c3db36ea216a99410416a9fcc11c545590b2",
+      "model_sha256": "35d6ac6ff4a76beae419d68d3a0dbaca88080576baa2ddae6da0561a1ee7493d",
+      "account_sha256": "bb4d146c53d279ff2d58a0d13d7674e1406b74b4b0f552179b65ee0b98286176",
+      "actions_sha256": "6d82794229bd35ef362d24b33f95f9722ca87e5966d58bc5ee6c1d767208e57e",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 862798.0171784622,
+        "total_return": -0.13720198282153773,
+        "annual_return": -0.0739586533971075,
+        "annual_volatility": 0.3099112047524632,
+        "max_drawdown": -0.4468644650020379,
+        "sharpe": -0.0934222378329996,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0009239185795,
+        "trade_count": 75,
+        "mean_gross_exposure": 0.9948370841891414,
+        "gross_turnover": 0.9990009239185793,
+        "threshold_asset_rejection_rate": 0.041666666666666664,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.0934222378329996
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 42,
+      "mode": "critic",
+      "manifest_sha256": "2c9cfed46b56e8fbf1b0bd0412868b06b9ac979c7325f78db1edbf9bf668b942",
+      "model_sha256": "8e837678eb46a02ed9c2cea7a151b516531e05c128cba146398fd4a10f21aa63",
+      "account_sha256": "29016e852811f244095aa75ff01180955654ec43a3b797deec4b3c17353f1377",
+      "actions_sha256": "7ffb78ee9c67caa864fe0c41e753a6c2fb4da51616056d7cc7cacb6c32f37be2",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 866538.0326855916,
+        "total_return": -0.1334619673144084,
+        "annual_return": -0.07187080308885496,
+        "annual_volatility": 0.21247384112805218,
+        "max_drawdown": -0.38331154589866634,
+        "sharpe": -0.24511076776257848,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 998.9996839465146,
+        "trade_count": 678,
+        "mean_gross_exposure": 0.949248331375139,
+        "gross_turnover": 0.9989996839465146,
+        "threshold_asset_rejection_rate": 0.05578512396694215,
+        "threshold_vector_rejection_rate": 0.05578512396694215,
+        "independent_sharpe": -0.2451107677625785
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 42,
+      "mode": "none",
+      "manifest_sha256": "b27ad00c2d6714295b9f5bcd82e9fb6771e5fa850e4204ed4b99f42367b96e8b",
+      "model_sha256": "8e837678eb46a02ed9c2cea7a151b516531e05c128cba146398fd4a10f21aa63",
+      "account_sha256": "29016e852811f244095aa75ff01180955654ec43a3b797deec4b3c17353f1377",
+      "actions_sha256": "b6622244b010ffd294b2c75121bac0822c27f55bcf33d87d2361455862af9684",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 866538.0326855916,
+        "total_return": -0.1334619673144084,
+        "annual_return": -0.07187080308885496,
+        "annual_volatility": 0.21247384112805218,
+        "max_drawdown": -0.38331154589866634,
+        "sharpe": -0.24511076776257848,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 998.9996839465146,
+        "trade_count": 678,
+        "mean_gross_exposure": 0.949248331375139,
+        "gross_turnover": 0.9989996839465146,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.2451107677625785
+      }
+    },
+    {
+      "algorithm": "sac",
+      "seed": 42,
+      "mode": "simple",
+      "manifest_sha256": "c06480fceefde3599b1f701c18c4a94feb4bb28bb908d20d2142c9b7ffb6d901",
+      "model_sha256": "8e837678eb46a02ed9c2cea7a151b516531e05c128cba146398fd4a10f21aa63",
+      "account_sha256": "0c4cdba4a73210fc95be6201ce6d90a4eb586703f380c3e613b1a6c8ca4721a3",
+      "actions_sha256": "f8ba3191eb09ac82439c1b6d1f6b6f06da62e8f6c3f674053988bd71bb4da15e",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 866220.2671928259,
+        "total_return": -0.13377973280717415,
+        "annual_return": -0.0720480264193196,
+        "annual_volatility": 0.21272640379094612,
+        "max_drawdown": -0.38391954647894133,
+        "sharpe": -0.24546627284995415,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0009618683287,
+        "trade_count": 633,
+        "mean_gross_exposure": 0.9491393274467069,
+        "gross_turnover": 0.9990009618683288,
+        "threshold_asset_rejection_rate": 0.041666666666666664,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.24546627284995418
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2024,
+      "mode": "critic",
+      "manifest_sha256": "daf4c4523797e1478867b904df0c4e00f6b43dbc62efebab509483d504a12e51",
+      "model_sha256": "1aaeaf2a4955968e11bd27204a86d8216c845875f7741a33e15a75138561dab7",
+      "account_sha256": "917c4d8f056efb25e5cc66d47b5ab08bb48cd47ae47f18cd684b01b14b080959",
+      "actions_sha256": "59953b6834c6c5d854f77200cb25b897d1078703ac02368f80e6fd38add8efdf",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 846142.6055500165,
+        "total_return": -0.15385739444998348,
+        "annual_return": -0.08330960300831422,
+        "annual_volatility": 0.3056672898618474,
+        "max_drawdown": -0.45181693374078,
+        "sharpe": -0.13216572147431607,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1004.6216386876025,
+        "trade_count": 100,
+        "mean_gross_exposure": 0.9949968947675238,
+        "gross_turnover": 1.0046216386876028,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": 0.0,
+        "independent_sharpe": -0.13216572147431607
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2024,
+      "mode": "none",
+      "manifest_sha256": "6c85d4995e1cf5509a85f37c155ef2eb44b47d6219a16b2b596d31c5dcdb6dee",
+      "model_sha256": "1aaeaf2a4955968e11bd27204a86d8216c845875f7741a33e15a75138561dab7",
+      "account_sha256": "917c4d8f056efb25e5cc66d47b5ab08bb48cd47ae47f18cd684b01b14b080959",
+      "actions_sha256": "d47e6352f17fe09bea3fbc2b2eaffd4bb94de8f04f780e7ae7cab9c0285eff06",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 846142.6055500165,
+        "total_return": -0.15385739444998348,
+        "annual_return": -0.08330960300831422,
+        "annual_volatility": 0.3056672898618474,
+        "max_drawdown": -0.45181693374078,
+        "sharpe": -0.13216572147431607,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1004.6216386876025,
+        "trade_count": 100,
+        "mean_gross_exposure": 0.9949968947675238,
+        "gross_turnover": 1.0046216386876028,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.13216572147431607
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2024,
+      "mode": "simple",
+      "manifest_sha256": "dc0f3ec43cf7c8a3a56299d8eb93a241f822bd9511ee04aee4d3d32096f06423",
+      "model_sha256": "1aaeaf2a4955968e11bd27204a86d8216c845875f7741a33e15a75138561dab7",
+      "account_sha256": "1355abd7a6ddc3464e38236c1e1c2cc45b0fc8788570b13f160d8319d2f5329d",
+      "actions_sha256": "f40e269aae2e78f4ac0f2113f707bb9c458b40b808382d52fc026596d534ad9e",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 846569.1464750265,
+        "total_return": -0.15343085352497354,
+        "annual_return": -0.08306903241271912,
+        "annual_volatility": 0.3055306594785245,
+        "max_drawdown": -0.4512644883156164,
+        "sharpe": -0.13150166963022272,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1001.088156226438,
+        "trade_count": 81,
+        "mean_gross_exposure": 0.9949946001523279,
+        "gross_turnover": 1.001088156226438,
+        "threshold_asset_rejection_rate": 0.007920110192837466,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.1315016696302227
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2026,
+      "mode": "critic",
+      "manifest_sha256": "ecc212e0622818c650e3d7a39ca06fdd428cc01a4f3c40405820fe9d2bb4f9c2",
+      "model_sha256": "9e1a04515eb23e46d1514af7ae31be8956a435d8af9f6865c41be0e33e8140a9",
+      "account_sha256": "5faece7f40b2d96b0e5dfc8d34a1c65e9b9b824b899aa19c1b048ea27d3926c4",
+      "actions_sha256": "93b0ac3cbde5a68b537ebf51adf53d9898e40dcda4856d3299e4ecc54755a9a0",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 836358.8393326789,
+        "total_return": -0.16364116066732104,
+        "annual_return": -0.0888437301096523,
+        "annual_volatility": 0.310512051410238,
+        "max_drawdown": -0.4593806311209525,
+        "sharpe": -0.14482857572039468,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0004591249169,
+        "trade_count": 69,
+        "mean_gross_exposure": 0.9857705250528936,
+        "gross_turnover": 0.9990004591249171,
+        "threshold_asset_rejection_rate": 0.012396694214876033,
+        "threshold_vector_rejection_rate": 0.012396694214876033,
+        "independent_sharpe": -0.14482857572039468
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2026,
+      "mode": "none",
+      "manifest_sha256": "fa74d4498fcb7252ed80e9bd1f1ac408dfb2c40f9b8cabdc832ec2c65b157aee",
+      "model_sha256": "9e1a04515eb23e46d1514af7ae31be8956a435d8af9f6865c41be0e33e8140a9",
+      "account_sha256": "f45972025b62f9535b8eeb2a9218d0452827935366f15b0905b07a70acdbe346",
+      "actions_sha256": "37cfca38de706af873ca149096ea8627aa4ecfb25476b24defc237fc262bea2e",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 845075.5486704266,
+        "total_return": -0.15492445132957344,
+        "annual_return": -0.08391168160958398,
+        "annual_volatility": 0.31017197716153244,
+        "max_drawdown": -0.4589014559484246,
+        "sharpe": -0.12792530289893075,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 999.0003224430171,
+        "trade_count": 73,
+        "mean_gross_exposure": 0.9949038538535867,
+        "gross_turnover": 0.9990003224430171,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.12792530289893075
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 2026,
+      "mode": "simple",
+      "manifest_sha256": "1607213f91fd43d24f37b37eff82b8124238af59a36c4d689bdccb56b6979a84",
+      "model_sha256": "9e1a04515eb23e46d1514af7ae31be8956a435d8af9f6865c41be0e33e8140a9",
+      "account_sha256": "0b32e1193d0002d92abc6186292e0c55c140aff85274b54d2b57ce1dcb6d9930",
+      "actions_sha256": "5178922020da08f47b9f9308a6187d2acca97f83c4c89ec171f4b1db99e42db4",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 845030.4106162204,
+        "total_return": -0.15496958938377958,
+        "annual_return": -0.08393715843915028,
+        "annual_volatility": 0.31018899738028494,
+        "max_drawdown": -0.458928009616127,
+        "sharpe": -0.12799104165841654,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 998.9996076989605,
+        "trade_count": 69,
+        "mean_gross_exposure": 0.9949025308665941,
+        "gross_turnover": 0.9989996076989605,
+        "threshold_asset_rejection_rate": 0.020833333333333332,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.12799104165841657
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 42,
+      "mode": "critic",
+      "manifest_sha256": "000aa9b6912bac10b916a1a7478a7de4f25ac05e4e28aa145eb1a25561dbf37b",
+      "model_sha256": "c24f16a68b6bba261a074cdebc63b73ef33afb2a3856b100e7f6bfdf0a4b1b23",
+      "account_sha256": "700330c47c63705992713502f0171bb1315d882f35c58c33ac4320a71fdaa284",
+      "actions_sha256": "ec0f3009ac8c4012250d588a69c03aa94c7da689bcb2c69630d10835caae0c12",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 860879.9197992391,
+        "total_return": -0.13912008020076083,
+        "annual_return": -0.07503110736453925,
+        "annual_volatility": 0.3149328639716121,
+        "max_drawdown": -0.44578398608878467,
+        "sharpe": -0.09062956656783905,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1273.4714557252485,
+        "trade_count": 358,
+        "mean_gross_exposure": 0.9950104067865434,
+        "gross_turnover": 1.2734714557252476,
+        "threshold_asset_rejection_rate": 0.03512396694214876,
+        "threshold_vector_rejection_rate": 0.03512396694214876,
+        "independent_sharpe": -0.09062956656783905
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 42,
+      "mode": "none",
+      "manifest_sha256": "d7854aaea04911d6df971a20b548b91868a7ed27f210ba1abb0879e9f2a8affd",
+      "model_sha256": "c24f16a68b6bba261a074cdebc63b73ef33afb2a3856b100e7f6bfdf0a4b1b23",
+      "account_sha256": "700330c47c63705992713502f0171bb1315d882f35c58c33ac4320a71fdaa284",
+      "actions_sha256": "d36459a1a6523786ac2a7d9820c22c725020008dd2314ced400e6d51f26fa037",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 860879.9197992391,
+        "total_return": -0.13912008020076083,
+        "annual_return": -0.07503110736453925,
+        "annual_volatility": 0.3149328639716121,
+        "max_drawdown": -0.44578398608878467,
+        "sharpe": -0.09062956656783905,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1273.4714557252485,
+        "trade_count": 358,
+        "mean_gross_exposure": 0.9950104067865434,
+        "gross_turnover": 1.2734714557252476,
+        "threshold_asset_rejection_rate": 0.0,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.09062956656783905
+      }
+    },
+    {
+      "algorithm": "tqc",
+      "seed": 42,
+      "mode": "simple",
+      "manifest_sha256": "9abab164264e88ddfa99e38b44500d89cb23a36875e2174f3c4d4f89e5e57010",
+      "model_sha256": "c24f16a68b6bba261a074cdebc63b73ef33afb2a3856b100e7f6bfdf0a4b1b23",
+      "account_sha256": "40bdb91866d6d5eff6ef46d947d7a61372baa9e6237e523d4150d20dc6cb65e0",
+      "actions_sha256": "b99cb7373b771371dd9657a40ec7293708630883694fd1c031de7d28b439b315",
+      "runtime": {
+        "python": "3.12.14",
+        "packages": {
+          "numpy": "2.0.2",
+          "pandas": "2.2.3",
+          "stable-baselines3": "2.7.1",
+          "sb3-contrib": "2.7.1",
+          "torch": "2.8.0"
+        }
+      },
+      "metrics": {
+        "observations": 485,
+        "return_intervals": 484,
+        "initial_value": 1000000.0,
+        "final_value": 859060.7929584568,
+        "total_return": -0.14093920704154317,
+        "annual_return": -0.07604928330567862,
+        "annual_volatility": 0.3156899784181103,
+        "max_drawdown": -0.44769645042829487,
+        "sharpe": -0.09314545869143138,
+        "risk_free_rate": 0.0,
+        "annualization": 252,
+        "cumulative_cost": 1304.904555714205,
+        "trade_count": 438,
+        "mean_gross_exposure": 0.9950099263258662,
+        "gross_turnover": 1.3049045557142052,
+        "threshold_asset_rejection_rate": 0.015883264462809916,
+        "threshold_vector_rejection_rate": null,
+        "independent_sharpe": -0.09314545869143137
+      }
+    }
+  ]
+}

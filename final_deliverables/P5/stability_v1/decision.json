@@ -1,0 +1,27 @@
+{
+  "study": "exploratory_validation_after_observing_scores",
+  "split": "validation",
+  "created_at_utc": "2026-12-07T12:36:32.306367+00:00",
+  "formal_selection_changed": false,
+  "selection_record_sha256": "1c0d85c5c9b7317eac1c2a2e6afd83f64bdf3834fb71f9e694b427c5c8814a27",
+  "replay_audit_sha256": "650f0f361d5e4f774e480135e2f18380b472fc0591baa9e2eef1e426473fcc79",
+  "analysis_sha256": "c100fc550585ca5f99719e9fb12656e11894025a82b9769dd8587d00fbd49049",
+  "formal_model": {
+    "algorithm": "ppo",
+    "seed": 2024,
+    "model_sha256": "a3316483087057aa7fb60d4ecbbe8d7394a7bffabfca8ca8b3214137bc0353d9"
+  },
+  "robust_algorithm": "tqc",
+  "robust_model": {
+    "algorithm": "tqc",
+    "seed": 2026,
+    "model_sha256": "9e1a04515eb23e46d1514af7ae31be8956a435d8af9f6865c41be0e33e8140a9"
+  },
+  "replay_sensitivity_model": {
+    "algorithm": "tqc",
+    "seed": 2026,
+    "model_sha256": "9e1a04515eb23e46d1514af7ae31be8956a435d8af9f6865c41be0e33e8140a9"
+  },
+  "rule": "Maximize mean validation Sharpe minus sample SD across all three seeds. Use the median-Sharpe seed as the representative. Archive only.",
+  "test_plan": "Report all three robust seeds and their mean and sample SD, plus the fixed representative versus the formal model. Reuse existing unfiltered test runs."
+}

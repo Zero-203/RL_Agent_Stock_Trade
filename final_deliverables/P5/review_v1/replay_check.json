@@ -1,0 +1,14 @@
+{
+  "split": "validation",
+  "checked_at_utc": "2026-12-07T13:07:21.976589+00:00",
+  "replays": 24,
+  "compared_to": "reproduction_v1",
+  "comparison_sha256": "b23284f648bfe5a2a41e7166b9dba6404e81ad3af983bc016b9168f1c87e8a90",
+  "matching_model_account_action_hashes_and_metrics": true,
+  "embedded_references_checked": {
+    "market_index": 24,
+    "equal_weight": 24
+  },
+  "archived_full_ledgers": 36,
+  "formal_test_runs": 0
+}
