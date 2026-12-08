@@ -1,0 +1,88 @@
+{
+  "data": {
+    "root_dir": "datasets",
+    "train_file": "train_data.csv",
+    "val_file": "val_data.csv",
+    "test_file": "trade_data.csv"
+  },
+  "environment": {
+    "env_version": "v2_scale_invariant",
+    "hmax": 100,
+    "initial_amount": 1000000,
+    "buy_cost_pct": 0.001,
+    "sell_cost_pct": 0.001,
+    "reward_scaling": 1.0,
+    "action_notional_ratio": 0.05,
+    "concentration_lambda": 0.0015,
+    "observation_clipping": 0.25,
+    "random_episode_start": true,
+    "episode_length": 504,
+    "tech_indicator_list": [
+      "macd",
+      "boll_ub",
+      "boll_lb",
+      "rsi_30",
+      "cci_30",
+      "dx_30",
+      "close_30_sma",
+      "close_60_sma"
+    ],
+    "risk_indicator_col": "turbulence",
+    "turbulence_threshold": null,
+    "price_basis": "adjusted_virtual_units",
+    "tradability_policy": "enforce_column"
+  },
+  "training": {
+    "total_timesteps": 100000,
+    "policy": "MlpPolicy",
+    "device": "auto",
+    "verbose": 1,
+    "logger_formats": [
+      "stdout",
+      "csv",
+      "tensorboard"
+    ]
+  },
+  "algorithms": {
+    "ppo": {
+      "n_steps": 512,
+      "ent_coef": 0.01,
+      "learning_rate": 0.00025,
+      "batch_size": 64,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "policy_kwargs": {
+        "net_arch": {
+          "pi": [64, 64],
+          "vf": [64, 64]
+        }
+      }
+    },
+    "recurrentppo": {
+      "policy": "MlpLstmPolicy",
+      "n_steps": 512,
+      "ent_coef": 0.01,
+      "learning_rate": 0.00025,
+      "batch_size": 64,
+      "n_epochs": 10,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "clip_range": 0.2,
+      "policy_kwargs": {
+        "net_arch": {
+          "pi": [64, 64],
+          "vf": [64, 64]
+        },
+        "lstm_hidden_size": 64,
+        "n_lstm_layers": 1
+      }
+    }
+  },
+  "output": {
+    "trained_models_dir": "trained_models",
+    "tensorboard_log_dir": "tensorboard_log",
+    "results_dir": "results/train_model"
+  }
+}

@@ -54,11 +54,12 @@ class AdjustedTradingEnv(StockTradingEnv):
 def environment_hashes():
     import inspect
     paths = {"shared_environment": Path(__file__),
+             "stage2_environment": Path(__file__).with_name("trading_environment_stage2.py"),
              "finrl_environment": Path(inspect.getfile(StockTradingEnv))}
     return {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
 
 
-def build_environment(frame, environment_config):
+def build_environment(frame, environment_config, *, training=False):
     for key in ["initial_amount", "reward_scaling", "hmax"]:
         if not math.isfinite(float(environment_config[key])) or float(environment_config[key]) <= 0:
             raise ValueError(f"environment.{key} must be positive and finite")
@@ -97,4 +98,21 @@ def build_environment(frame, environment_config):
     }
     if environment_config.get("turbulence_threshold") is not None:
         kwargs["turbulence_threshold"] = float(environment_config["turbulence_threshold"])
-    return AdjustedTradingEnv(tradability_policy=policy, **kwargs)
+    env_version = environment_config.get("env_version", "v1")
+    if env_version == "v1":
+        return AdjustedTradingEnv(tradability_policy=policy, **kwargs)
+    if env_version != "v2_scale_invariant":
+        raise ValueError(f"Unsupported env_version: {env_version!r}")
+    from trading_environment_stage2 import ScaleInvariantTradingEnv
+
+    action_ratio = float(environment_config["action_notional_ratio"])
+    concentration_lambda = float(environment_config["concentration_lambda"])
+    return ScaleInvariantTradingEnv(
+        tradability_policy=policy,
+        action_notional_ratio=action_ratio,
+        concentration_lambda=concentration_lambda,
+        observation_clipping=float(environment_config.get("observation_clipping", 0.25)),
+        random_episode_start=bool(training and environment_config.get("random_episode_start", False)),
+        episode_length=environment_config.get("episode_length") if training else None,
+        **kwargs,
+    )

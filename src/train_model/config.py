@@ -46,6 +46,18 @@ def validate_config(config: dict[str, Any]) -> None:
     for key in ("hmax", "initial_amount", "buy_cost_pct", "sell_cost_pct", "reward_scaling"):
         if key not in environment:
             raise ValueError(f"environment.{key} must be configured")
+    env_version = environment.get("env_version", "v1")
+    if env_version not in ("v1", "v2_scale_invariant"):
+        raise ValueError("environment.env_version must be v1 or v2_scale_invariant")
+    if env_version == "v2_scale_invariant":
+        for key in ("action_notional_ratio", "concentration_lambda"):
+            if key not in environment:
+                raise ValueError(f"environment.{key} must be configured for v2_scale_invariant")
+        random_start = environment.get("random_episode_start", False)
+        if not isinstance(random_start, bool):
+            raise ValueError("environment.random_episode_start must be boolean")
+        if random_start and (isinstance(environment.get("episode_length"), bool) or int(environment.get("episode_length", 0)) < 2):
+            raise ValueError("environment.episode_length must be at least 2 when random_episode_start is enabled")
     if not environment.get("tech_indicator_list"):
         raise ValueError("environment.tech_indicator_list must not be empty")
     if not environment.get("risk_indicator_col"):
