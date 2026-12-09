@@ -32,11 +32,18 @@ def bool_column(series, name):
     return mapped.astype(bool)
 
 
-def load_market(path, indicators, risk_column):
+def load_market(path, indicators, risk_column, *, require_previous_close=False):
     from train_model.data import load_processed_csv
     frame = load_processed_csv(path, indicators, risk_column)
     if frame["date"].nunique() < 2:
         raise ValueError("At least two trading dates are required")
+    if require_previous_close:
+        if "previous_close" not in frame:
+            raise ValueError("Stage-2 market data requires previous_close for each ticker/session")
+        previous = pd.to_numeric(frame["previous_close"], errors="coerce")
+        if not (np.isfinite(previous) & (previous > 0)).all():
+            raise ValueError("Stage-2 previous_close must be positive and finite")
+        frame["previous_close"] = previous
     for name in ["tradable", "is_suspended", "is_delisted", "feature_available"]:
         if name in frame:
             frame[name] = bool_column(frame[name], name)

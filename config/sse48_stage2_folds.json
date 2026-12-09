@@ -1,0 +1,34 @@
+{
+  "source_dataset": "sse48_baostock_v2",
+  "output_dataset": "sse48_stage2",
+  "stock_count": 48,
+  "source_sessions": 2377,
+  "benchmark_code": "sh.000016",
+  "embargo_sessions": 10,
+  "folds": {
+    "fold_1": {
+      "train": ["2017-01-16", "2021-12-17"],
+      "validation": ["2022-01-04", "2022-12-16"],
+      "test": ["2023-01-03", "2023-12-29"],
+      "test_sessions": 242
+    },
+    "fold_2": {
+      "train": ["2018-01-02", "2022-12-16"],
+      "validation": ["2023-01-03", "2023-12-15"],
+      "test": ["2024-01-02", "2024-12-31"],
+      "test_sessions": 242
+    },
+    "fold_3": {
+      "train": ["2019-01-02", "2023-12-15"],
+      "validation": ["2024-01-02", "2024-12-17"],
+      "test": ["2025-01-02", "2025-12-31"],
+      "test_sessions": 243
+    },
+    "fold_4": {
+      "train": ["2020-01-02", "2024-12-17"],
+      "validation": ["2025-01-02", "2025-12-17"],
+      "test": ["2026-01-05", "2026-11-03"],
+      "test_sessions": 200
+    }
+  }
+}

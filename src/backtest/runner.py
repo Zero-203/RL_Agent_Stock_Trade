@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from backtest.data import align_reference, load_market, read_metadata, resolve_tickers, sha256, write_json
-from backtest.metrics import curve_metrics, regime_metrics
+from backtest.metrics import curve_metrics, portfolio_metrics, regime_metrics
 from trading_environment import build_environment, environment_hashes
 
 
@@ -37,6 +37,9 @@ def prepare(model_path, data_path, split, train_data=None, validation_data=None,
     outer, effective = read_metadata(model_path, metadata_path)
     cfg = copy.deepcopy(effective["environment"])
     contract = effective.get("data_contract", {})
+    environment_version = cfg.get("env_version", "v1")
+    if contract.get("environment_version", environment_version) != environment_version:
+        raise ValueError("Environment version disagrees with model metadata")
     if contract.get("execution_timing", "finrl_same_close") != "finrl_same_close":
         raise ValueError("Execution timing disagrees with this shared environment")
     if contract.get("price_basis", cfg.get("price_basis", "adjusted_virtual_units")) != "adjusted_virtual_units":
@@ -44,7 +47,8 @@ def prepare(model_path, data_path, split, train_data=None, validation_data=None,
     indicators = list(cfg["tech_indicator_list"])
     if contract.get("ordered_indicators", indicators) != indicators:
         raise ValueError("Indicator order disagrees with training metadata")
-    frame = load_market(data_path, indicators, cfg["risk_indicator_col"])
+    frame = load_market(data_path, indicators, cfg["risk_indicator_col"],
+                        require_previous_close=environment_version == "v2_scale_invariant")
     tickers = resolve_tickers(effective, train_data)
     if sorted(frame["tic"].unique()) != tickers:
         raise ValueError("Backtest ticker identities/order do not match the trained model")
@@ -57,7 +61,7 @@ def prepare(model_path, data_path, split, train_data=None, validation_data=None,
             raise ValueError("Validation must use the exact recorded validation CSV after training")
     elif min(frame["date"]) <= val_end or data_hash in effective["data_hashes"].values():
         raise ValueError("Test dates must follow validation; training/validation CSVs cannot be relabelled test")
-    env = build_environment(frame, cfg)
+    env = build_environment(frame, cfg, training=False)
     expected_observation = 1 + (2+len(indicators))*len(tickers)
     if contract.get("observation_dimension", expected_observation) != expected_observation:
         raise ValueError("Observation dimension disagrees with metadata")
@@ -143,7 +147,8 @@ def _threshold_diagnostics(info, mode, raw_action, action):
 
 
 def apply_threshold(raw_action, threshold_mode, threshold_config, critic=None, *,
-                    obs=None, model=None, hmax=None, ordered_tickers=None, algorithm=None):
+                    obs=None, model=None, hmax=None, ordered_tickers=None, algorithm=None,
+                    action_to_shares=None):
     """Map raw model actions to post-threshold actions and audit diagnostics."""
     arr = np.asarray(raw_action)
     if arr.ndim != 1:
@@ -155,6 +160,8 @@ def apply_threshold(raw_action, threshold_mode, threshold_config, critic=None, *
     if threshold_mode == "critic":
         from thresholds.critic import apply_critic_threshold
         return apply_critic_threshold(arr, threshold_config, model=model, obs=obs, algorithm=algorithm)
+    if action_to_shares is not None:
+        raise NotImplementedError("Stage-2 simple threshold requires P3's notional_ratio_v1 rule")
     from thresholds.simple import apply_simple_threshold
     return apply_simple_threshold(arr, threshold_config, hmax)
 
@@ -165,6 +172,8 @@ def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=No
     obs, _ = env.reset(seed=seed)
     dates = env.df["date"].drop_duplicates().tolist()
     n = len(tickers)
+    action_to_shares = getattr(env, "action_to_shares", None)
+    is_v2 = action_to_shares is not None
     recurrent = type(model).__name__.lower() == "recurrentppo"
     states = None
     episode_starts = True
@@ -195,22 +204,26 @@ def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=No
         action, threshold_info = apply_threshold(
             raw_action.copy(), threshold_mode, copy.deepcopy(threshold_config),
             critic=getattr(model, "critic", None), obs=np.asarray(obs, dtype=np.float32).copy(),
-            model=model, hmax=env.hmax, ordered_tickers=tuple(tickers),
+            model=model, hmax=None if is_v2 else env.hmax, ordered_tickers=tuple(tickers),
             algorithm=algorithm or type(model).__name__.lower(),
+            action_to_shares=action_to_shares,
         )
         action = _action_vector(action, n, source="Threshold")
         accepted, diagnostics = _threshold_diagnostics(threshold_info, threshold_mode, raw_action, action)
-        requested = (action*env.hmax).astype(int)
+        requested = action_to_shares(action) if is_v2 else (action*env.hmax).astype(int)
         before_positions = np.asarray(env.state[1+n:1+2*n], dtype=float).copy()
         before_cash, before_cost = float(env.state[0]), float(env.cost)
         prices = np.asarray(env.state[1:1+n], dtype=float).copy()
         risk_override = env.turbulence_threshold is not None and env.turbulence >= env.turbulence_threshold
         env.order_trace = []
-        obs, reward, terminated, truncated, _ = env.step(action.copy())
+        obs, reward, terminated, truncated, step_info = env.step(action.copy())
         if recurrent:
             episode_starts = bool(terminated or truncated)
         positions = np.asarray(env.state[1+n:1+2*n], dtype=float)
         fills = positions-before_positions
+        if is_v2 and (not np.array_equal(step_info["requested_shares"], requested)
+                      or not np.array_equal(step_info["executed_shares"], fills)):
+            raise RuntimeError("Stage-2 order diagnostics disagree with mapped requests or ledger fills")
         fees = float(env.cost)-before_cost
         if not np.isclose(float(env.state[0]), before_cash-float(fills @ prices)-fees, rtol=1e-10, atol=1e-7):
             raise RuntimeError("Cash reconciliation failed")
@@ -247,7 +260,16 @@ def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=No
                 trade["valuation_date"] = dates[day+1]
                 trades.append(trade)
         snapshot(dates[day+1])
-        if not np.isclose(accounts[-1]["account_value"]-accounts[-2]["account_value"], reward/env.reward_scaling, rtol=1e-7, atol=1e-6):
+        before = accounts[-2]["account_value"]
+        after = accounts[-1]["account_value"]
+        if is_v2:
+            pnl_return = float(step_info["pnl_return"])
+            if not np.isclose(after / before - 1, pnl_return, rtol=1e-10, atol=1e-12):
+                raise RuntimeError("Stage-2 pnl_return/account reconciliation failed")
+            accounts[-1].update(pnl_return=pnl_return,
+                                concentration_penalty=float(step_info["concentration_penalty"]),
+                                training_reward=float(reward))
+        elif not np.isclose(after-before, reward/env.reward_scaling, rtol=1e-7, atol=1e-6):
             raise RuntimeError("Reward/account reconciliation failed")
         if (terminated or truncated) and day != len(dates)-2:
             raise RuntimeError("Environment terminated before all requested dates")
@@ -314,6 +336,8 @@ def run_backtest(model_path, data_path, output_root, *, split="test", benchmark_
     source_paths.update({"baseline_"+name: Path(path) for name, path in (baselines or {}).items()})
     manifest = {"status": "running", "started_at_utc": datetime.now(timezone.utc).isoformat(),
         "algorithm": algorithm, "seed": int(effective.get("seed",0)), "split": split,
+        "dataset_name": effective.get("dataset_name"),
+        "environment_version": effective["environment"].get("env_version", "v1"),
         "model_training_run_type": effective.get("run_type", "unknown"),
         "ordered_tickers": tickers, "environment": effective["environment"],
         "environment_code_sha256": environment_hashes(), "input_sha256": hashes,
@@ -340,6 +364,7 @@ def run_backtest(model_path, data_path, output_root, *, split="test", benchmark_
             threshold_config=condition["threshold_config"], algorithm=algorithm,
         )
         metrics = {"strategy": curve_metrics(accounts["account_value"], annualization, risk_free_rate)}
+        metrics["strategy"].update(portfolio_metrics(accounts, holdings))
         metrics["strategy"].update({"cumulative_cost": float(accounts["cumulative_cost"].iloc[-1]),
             "trade_count": len(trades), "mean_gross_exposure": float(accounts["gross_exposure"].mean()),
             "gross_turnover": float((trades["filled_shares"].abs()*trades["execution_price"]).sum()/env.initial_amount) if len(trades) else 0.0})

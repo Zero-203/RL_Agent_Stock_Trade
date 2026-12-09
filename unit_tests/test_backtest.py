@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ import pandas as pd
 
 from backtest.data import (DEFAULT_INDICATORS, align_reference, check_market,
                            load_market, read_metadata, resolve_tickers, sha256)
-from backtest.metrics import curve_metrics, regime_metrics
+from backtest.metrics import curve_metrics, portfolio_metrics, regime_metrics
 from backtest.runner import prepare, replay
 from trading_environment import build_environment, environment_hashes
 
@@ -89,6 +90,68 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(account["account_value"].iloc[-1], 1027.9)
         self.assertAlmostEqual(account["cumulative_cost"].iloc[-1], 2.1)
         self.assertTrue(account["date"].is_monotonic_increasing)
+
+    def stage2_market(self):
+        data = data_fixture(periods=2)
+        data["previous_close"] = data["close"] - 1
+        data["close_30_sma"] = data["close"]
+        data["close_60_sma"] = data["close"]
+        path, frame = self.market(data)
+        config = {**env_config(), "env_version": "v2_scale_invariant", "action_notional_ratio": .05,
+                  "concentration_lambda": .002, "random_episode_start": True, "episode_length": 504}
+        return path, frame, config
+
+    def test_stage2_replay_uses_environment_mapping_and_net_pnl(self):
+        _, frame, config = self.stage2_market()
+        env = build_environment(frame, config, training=False)
+        with patch.object(env, "action_to_shares", wraps=env.action_to_shares) as mapper:
+            accounts, actions, holdings, _ = replay(ConstantModel([1, 1]), env, ["AAA", "BBB"])
+        mapper.assert_called_once()
+        self.assertEqual(actions["requested_shares"].tolist(), [5, 2])
+        self.assertEqual(actions["executed_shares"].tolist(), [5, 2])
+        self.assertAlmostEqual(accounts["cash"].iloc[-1], 909.1)
+        self.assertAlmostEqual(accounts["cumulative_cost"].iloc[-1], .9)
+        self.assertAlmostEqual(accounts["account_value"].iloc[-1], 1006.1)
+        self.assertAlmostEqual(accounts["pnl_return"].iloc[-1], .0061)
+        self.assertGreater(accounts["concentration_penalty"].iloc[-1], 0)
+        self.assertLess(accounts["training_reward"].iloc[-1], 100 * .0061)
+        stats = portfolio_metrics(accounts, holdings)
+        self.assertAlmostEqual(stats["effective_n"], 97**2 / (55**2 + 42**2))
+        self.assertAlmostEqual(stats["top1_weight_mean"], 55 / 1006.1 / 2)
+        self.assertAlmostEqual(stats["top5_weight_mean"], 97 / 1006.1 / 2)
+        self.assertAlmostEqual(stats["mean_exposure"], accounts["gross_exposure"].mean())
+
+    def test_stage2_rejects_wrong_pnl_diagnostics(self):
+        _, frame, config = self.stage2_market()
+        env = build_environment(frame, config, training=False)
+        original_step = env.step
+
+        def incorrect_info(action):
+            obs, reward, done, truncated, info = original_step(action)
+            return obs, reward, done, truncated, {**info, "pnl_return": 0.1}
+
+        with patch.object(env, "step", side_effect=incorrect_info):
+            with self.assertRaisesRegex(RuntimeError, "pnl_return/account"):
+                replay(ConstantModel([1, 1]), env, ["AAA", "BBB"])
+
+    def test_stage2_needs_previous_close_and_rejects_stage1_share_threshold(self):
+        _, frame, config = self.stage2_market()
+        bad_path, _ = self.market(data_fixture(periods=2))
+        model, _ = self.metadata(environment=config)
+        with self.assertRaisesRegex(ValueError, "requires previous_close"):
+            prepare(model, bad_path, "test")
+        env = build_environment(frame, config, training=False)
+        with self.assertRaisesRegex(NotImplementedError, "notional_ratio_v1"):
+            replay(ConstantModel([1, 1]), env, ["AAA", "BBB"], threshold_mode="simple",
+                   threshold_config={"q_min": 5})
+
+    def test_cash_only_portfolio_metrics(self):
+        _, frame, config = self.stage2_market()
+        env = build_environment(frame, config, training=False)
+        accounts, _, holdings, _ = replay(ConstantModel([0, 0]), env, ["AAA", "BBB"])
+        self.assertEqual(portfolio_metrics(accounts, holdings),
+                         {"effective_n": None, "top1_weight_mean": 0.0,
+                          "top5_weight_mean": 0.0, "mean_exposure": 0.0})
 
     def test_training_wrapper_passes_policy_kwargs_only_once(self):
         from train_model.runner import build_model

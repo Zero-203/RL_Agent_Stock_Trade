@@ -26,6 +26,24 @@ def curve_metrics(values, annualization=252, risk_free_rate=0.0):
     }
 
 
+def portfolio_metrics(accounts, holdings):
+    """Mean portfolio weights over valuations, excluding cash-only days from effective N."""
+    dates = accounts.set_index("date")["account_value"]
+    positions = holdings.pivot(index="date", columns="tic", values="position_value").loc[dates.index]
+    weights = positions.to_numpy(dtype=float) / dates.to_numpy(dtype=float)[:, None]
+    exposure = weights.sum(axis=1)
+    invested = exposure > 0
+    equity_weights = weights[invested] / exposure[invested, None]
+    effective_count = 1 / np.square(equity_weights).sum(axis=1)
+    ranked = np.sort(weights, axis=1)
+    return {
+        "effective_n": float(effective_count.mean()) if invested.any() else None,
+        "top1_weight_mean": float(ranked[:, -1].mean()),
+        "top5_weight_mean": float(ranked[:, -5:].sum(axis=1).mean()),
+        "mean_exposure": float(exposure.mean()),
+    }
+
+
 def regime_metrics(curve, benchmark, annualization=252, risk_free_rate=0.0):
     """Attribute existing daily returns; never pct_change a filtered regime."""
     if "regime" not in benchmark:
