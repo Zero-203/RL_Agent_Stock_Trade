@@ -88,9 +88,9 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 | `src/` | 小组自研核心源码（按模块建子目录：`data_pipeline/`、`train_model/`、`backtest/`、`sac/`、`tqc/`、`thresholds/`、`baselines/`、`ensemble/`、`evaluation/`；共享环境 `trading_environment.py` 暂留根目录） |
 | `scripts/` | 可直接运行的小组入口脚本（`setup_env.ps1`、`prepare_sse48.py`、`validate_prepared48.py`、`train_template.py`、`backtest.py`、`run_equal_weight_baseline.py`、`p4_critic_diagnostics.py`、`select_p3_simple.py`、`validate_p3_replay.py`、`package_p3_validation.py`、`p3_grid_search.py`、冒烟测试等；不存放文档） |
 | `config/` | 实验、数据与门限 JSON 配置（含已冻结的 `simple_threshold_frozen_sse48.json` 等） |
-| `docs/` | 根目录仅保留现行唯一计划 `docs/小组项目计划.md`（旧版通过 Git 追溯）；下设 `modules/`（模块说明）、`contracts/`（接口契约）、`handoffs/`（交接说明）及 `upstream/`（上游归档） |
+| `docs/` | 根目录保留三份核心规划文档：`小组项目计划.md`、`阶段性结果分析与重训调整计划_v2.md`、`阶段二开发、验证与测试执行计划.md`；下设 `modules/`（模块说明）、`contracts/`（接口契约）、`handoffs/`（交接说明）及 `upstream/`（上游归档） |
 | `unit_tests/` | 单元测试与接口/门限/回测回归测试 |
-| `final_deliverables/` | 阶段与定稿归档产物（`P3/`、`P4/` 已归档 12 个无门限正式模型、验证回测记录、`P5_validation_candidates.csv` 及 SHA256 清单，供 P5 选优与复现直接消费） |
+| `final_deliverables/` | 受控交付归档；统一为 `P{n}_stage{m}/`，目录内只放一份 zip 和 `README.md` |
 | `local_test/` | 本地私有测试代码；已忽略，不纳入版本控制 |
 | `requirements-lock.txt` | 权威锁定环境（Python 3.9.13 验证） |
 | `NOTICE.md` / `LICENSE` | 上游致谢与 MIT 许可证 |
@@ -99,7 +99,8 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 ### 目录与文档规范
 
 - **源码与脚本分离**：模块业务代码在 `src/` 下按模块建子目录存放；`scripts/` 下只放置可作为入口运行的脚本，不放置 Markdown 说明文档。
-- **文档分类与命名**：`docs/` 下仅保留最新一版 `小组项目计划.md`；三类小组文档分别归档至 `docs/modules/`（`module_<模块名>.md`）、`docs/contracts/`（`contract_<主题>_v<N>.md`）和 `docs/handoffs/`（`handoff_<主题>_v<N>.md`）。
+- **文档分类与命名**：`docs/` 根目录保留现行核心规划文档（`小组项目计划.md`、`阶段性结果分析与重训调整计划_v2.md`、`阶段二开发、验证与测试执行计划.md`）；其余三类小组文档分别归档至 `docs/modules/`（`module_<模块名>.md`）、`docs/contracts/`（`contract_<主题>_v<N>.md`）和 `docs/handoffs/`（`handoff_<主题>_v<N>.md`）。
+- **阶段文档归档**：阶段一文档保留原名、原路径和内容。除上述 `docs/` 根目录核心文档与 README 外，阶段二新增模块、主题及交接文档的标题标注「阶段二」，文件名采用 `module_stage2_<模块名>.md`、`contract_stage2_<主题>_v<N>.md`、`handoff_stage2_<主题>_v<N>.md`。
 
 ## 复现与数据政策
 
@@ -107,14 +108,17 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 
 - **环境复现**：以 `requirements-lock.txt` + `scripts/setup_env.ps1` 为准，固定 Python 3.9。
 - **运行产物不入库**：`results/`、`trained_models/`、`tensorboard_log/`、`temp/`、`datasets/`、`local_test/` 及散落的 `*.csv`/`*.png` 均已加入 `.gitignore`，日常训练产物和本地测试不进版本库。
-- **阶段与定稿归档例外**：`final_deliverables/` 为受控归档目录，统一按阶段封板或最终定稿整包提交（当前已归档 `final_deliverables/P3/` 与 `final_deliverables/P4/`），日常中间实验不做零散追踪。
+- **阶段与定稿归档例外**：`final_deliverables/` 按 `P{n}_stage{m}/` 归档，每个目录只保留一份 `<角色>_stage<阶段>.zip` 和外层 `README.md`。zip 内放模型、配置、指标和交接材料；README 标明阶段、范围、使用状态和包内清单。阶段一为 `P3_stage1/`、`P4_stage1/`，阶段二按同一格式交付。暂不启用 Git LFS，日常中间实验不做零散追踪。
 - **数据政策**：使用公开历史数据，本地缓存并可复现；缓存文件不入库，数据处理与版本说明随实验进展补充。
 - **敏感信息**：API 密钥等写入 `finrl/config_private.py`（已忽略），不得提交。
 
 ## 项目文档
 
 - 现行项目计划：[docs/小组项目计划.md](docs/小组项目计划.md)（历史版本通过 Git 追溯）
-- 模块说明：[数据准备](docs/modules/module_data_sse48.md)、[训练模板](docs/modules/module_train_model.md)、[统一回测](docs/modules/module_backtest.md)、[等权基线](docs/modules/module_baselines_equal_weight.md)、[P3 参数网格实验](docs/modules/module_p3_validation_grid.md)、[P4 实验方案](docs/modules/module_p4_sac_tqc.md)、[SAC 模块](docs/modules/module_p4_sac.md)、[TQC 模块](docs/modules/module_p4_tqc.md)、[P4 参数优化消融](docs/modules/module_p4_ablation_optimization.md)
+- 阶段二调整规范：[阶段性结果分析与重训调整计划 v2](docs/阶段性结果分析与重训调整计划_v2.md)（阶段一复盘、根因诊断与四项重训调整规范）
+- 阶段二执行计划：[阶段二开发、验证与测试执行计划](docs/阶段二开发、验证与测试执行计划.md)（P1/P2 环境交接 → P3/P4 基线、重训与门限 → P5 选优及测试、P6 汇总；2027 年 1 月 9 日提交）
+- 模块说明：[数据准备](docs/modules/module_data_sse48.md)、[训练模板](docs/modules/module_train_model.md)、[统一回测](docs/modules/module_backtest.md)、[阶段二训练环境](docs/modules/module_stage2_train_model.md)、[等权基线](docs/modules/module_baselines_equal_weight.md)、[P3 参数网格实验](docs/modules/module_p3_validation_grid.md)、[P4 实验方案](docs/modules/module_p4_sac_tqc.md)、[SAC 模块](docs/modules/module_p4_sac.md)、[TQC 模块](docs/modules/module_p4_tqc.md)、[P4 参数优化消融](docs/modules/module_p4_ablation_optimization.md)
+- 阶段二交接：[P1 训练环境交接](docs/handoffs/handoff_stage2_environment_v1.md)
 - 接口契约：[P1 接口契约](docs/contracts/contract_p1_train_interface_v1.md)、[P1 与 P2 回测交接契约](docs/contracts/contract_p1_p2_backtest_v1.md)、[P3 与 P4 实验约定](docs/contracts/contract_p3_p4_experiment_v1.md)
 - 上游 FinRL 文档：[docs/upstream/README_FinRL.md](docs/upstream/README_FinRL.md)、[官方文档站点](https://finrl.readthedocs.io/)
 

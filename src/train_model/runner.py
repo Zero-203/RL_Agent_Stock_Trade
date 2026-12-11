@@ -305,6 +305,10 @@ def run_training(
             "ordered_indicators": list(environment_config["tech_indicator_list"]),
             "price_basis": environment_config["price_basis"],
             "execution_timing": "finrl_same_close",
+            "environment_version": environment_config.get("env_version", "v1"),
+            "action_execution": "notional_cap" if environment_config.get("env_version") == "v2_scale_invariant" else "share_count_hmax",
+            "observation_mapping": "scale_invariant" if environment_config.get("env_version") == "v2_scale_invariant" else "raw_finrl",
+            "reward_mapping": "relative_return_hhi" if environment_config.get("env_version") == "v2_scale_invariant" else "absolute_delta",
             "observation_dimension": int(1 + (2 + len(environment_config["tech_indicator_list"])) * train_frame["tic"].nunique()),
             "action_dimension": int(train_frame["tic"].nunique()),
             "train_start": min(train_frame["date"]),
@@ -343,8 +347,8 @@ def run_training(
     started = time.perf_counter()
 
     try:
-        train_environment = build_environment(train_frame, environment_config)
-        validation_environment = build_environment(val_frame, environment_config)
+        train_environment = build_environment(train_frame, environment_config, training=True)
+        validation_environment = build_environment(val_frame, environment_config, training=False)
         vector_environment, _ = train_environment.get_sb_env()
         model = build_model(
             algorithm=algorithm,
