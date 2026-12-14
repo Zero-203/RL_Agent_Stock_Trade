@@ -1,0 +1,42 @@
+{
+  "baseline_name": "equal_weight_annual_reset_v2",
+  "description": "Stage-2 per-fold annual-reset equal-weight buy-and-hold baseline on SSE48. Each fold resets to 1,000,000 CNY full cash on its split start date, divides budget into 48 equal slices (1/48 each), executes integer virtual units with 0.1% buy fee, defers suspended slices to first tradable session, and holds uninvested remainders in 0%-return cash.",
+  "folds_root": "datasets/sse48_stage2",
+  "folds": [
+    "fold_1",
+    "fold_2",
+    "fold_3",
+    "fold_4"
+  ],
+  "split_files": {
+    "validation": {
+      "data_file": "val_data.csv",
+      "benchmark_file": "val_index.csv"
+    },
+    "test": {
+      "data_file": "trade_data.csv",
+      "benchmark_file": "test_index.csv"
+    }
+  },
+  "config": {
+    "initial_amount": 1000000.0,
+    "buy_cost_pct": 0.001,
+    "tradability_policy": "enforce_column",
+    "suspension_policy": "defer_reserved_cash",
+    "unit_mode": "integer_virtual_units",
+    "price_basis": "adjusted_virtual_units",
+    "risk_indicator_col": "turbulence",
+    "tech_indicator_list": [
+      "macd",
+      "boll_ub",
+      "boll_lb",
+      "rsi_30",
+      "cci_30",
+      "dx_30",
+      "close_30_sma",
+      "close_60_sma"
+    ],
+    "annualization": 252,
+    "risk_free_rate": 0.0
+  }
+}

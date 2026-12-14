@@ -27,6 +27,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import hashlib
+import json
 import math
 import platform
 from pathlib import Path
@@ -37,7 +38,7 @@ import numpy as np
 import pandas as pd
 
 from backtest.data import DEFAULT_INDICATORS, load_market, sha256, write_json
-from backtest.metrics import curve_metrics, regime_metrics
+from backtest.metrics import curve_metrics, portfolio_metrics, regime_metrics
 
 UNIT_MODES = ("integer_virtual_units", "fractional_units")
 SUSPENSION_POLICIES = ("defer_reserved_cash", "keep_cash")
@@ -279,7 +280,9 @@ def simulate_equal_weight(
     trades_frame = pd.DataFrame(trades, columns=trade_cols)
     filled_trades = trades_frame.loc[~trades_frame["blocked_by_mask"]] if len(trades_frame) else trades_frame
 
+    holdings_frame = pd.DataFrame(holdings)
     perf = curve_metrics(account_frame["account_value"], cfg.annualization, cfg.risk_free_rate)
+    perf.update(portfolio_metrics(account_frame, holdings_frame))
     perf.update(
         {
             "cumulative_cost": float(cumulative_cost),
@@ -290,21 +293,19 @@ def simulate_equal_weight(
                 if len(filled_trades)
                 else 0.0
             ),
-            "Residual_uninvested_cash_final": float(cash),
+            "residual_uninvested_cash_final": float(cash),
             "residual_cash_weight_final": float(cash / account_frame["account_value"].iloc[-1]),
             "allocated_stock_count": int(allocated.sum()),
             "never_allocated_tickers": [tic for idx, tic in enumerate(tickers) if not allocated[idx]],
             "first_day_suspended_tickers": deferred_first_day_tickers,
         }
     )
-    # Normalize key casing cleanly
-    perf["residual_uninvested_cash_final"] = perf.pop("Residual_uninvested_cash_final")
 
     return {
         "ordered_tickers": tickers,
         "dates": dates,
         "account_value": account_frame,
-        "holdings": pd.DataFrame(holdings),
+        "holdings": holdings_frame,
         "trades": trades_frame,
         "metrics": perf,
     }
@@ -390,3 +391,99 @@ def run_equal_weight_baseline(
     }
     write_json(output_dir / "run_manifest.json", manifest)
     return manifest
+
+
+def run_equal_weight_folds(
+    folds_root: str | Path,
+    output_root: str | Path,
+    *,
+    folds: tuple[str, ...] | list[str] = ("fold_1", "fold_2", "fold_3", "fold_4"),
+    config: EqualWeightConfig | None = None,
+    split: str = "validation",
+) -> dict[str, Any]:
+    """Run annual-reset (per-fold full-cash reset) equal-weight baseline across Stage-2 folds."""
+    if split not in ("train", "validation", "test"):
+        raise ValueError("split must be one of ('train', 'validation', 'test')")
+    file_map = {
+        "train": ("train_data.csv", "train_index.csv"),
+        "validation": ("val_data.csv", "val_index.csv"),
+        "test": ("trade_data.csv", "test_index.csv"),
+    }
+    data_name, bench_name = file_map[split]
+    cfg = config or EqualWeightConfig()
+    resolved_folds_root = Path(folds_root).resolve()
+    resolved_out_root = Path(output_root).resolve()
+    resolved_out_root.mkdir(parents=True, exist_ok=True)
+
+    fold_manifests: dict[str, Any] = {}
+    summary_rows: list[dict[str, Any]] = []
+
+    for fold in folds:
+        fold_dir = resolved_folds_root / fold
+        data_csv = fold_dir / data_name
+        bench_csv = fold_dir / bench_name
+        if not data_csv.is_file():
+            raise FileNotFoundError(f"Missing fold data CSV: {data_csv}")
+        out_name = f"equal_weight_{fold}_{split}"
+        out_subdir = resolved_out_root / out_name
+        if out_subdir.exists():
+            import shutil
+            shutil.rmtree(out_subdir)
+        manifest = run_equal_weight_baseline(
+            data_csv,
+            resolved_out_root,
+            config=cfg,
+            split=split,
+            benchmark_path=bench_csv if bench_csv.is_file() else None,
+            output_dir_name=out_name,
+        )
+        metrics_json = json.loads((Path(manifest["output"]) / "metrics.json").read_text(encoding="utf-8"))
+        ew_m = metrics_json["equal_weight"]
+        idx_m = metrics_json.get("market_index", {})
+        fold_manifests[fold] = manifest
+        summary_rows.append(
+            {
+                "fold": fold,
+                "split": split,
+                "start_date": manifest["dates"]["start"],
+                "end_date": manifest["dates"]["end"],
+                "observations": manifest["dates"]["observations"],
+                "initial_value": ew_m["initial_value"],
+                "final_value": ew_m["final_value"],
+                "total_return": ew_m["total_return"],
+                "annual_return": ew_m["annual_return"],
+                "annual_volatility": ew_m["annual_volatility"],
+                "max_drawdown": ew_m["max_drawdown"],
+                "sharpe": ew_m["sharpe"],
+                "effective_n": ew_m.get("effective_n"),
+                "top1_weight_mean": ew_m.get("top1_weight_mean"),
+                "top5_weight_mean": ew_m.get("top5_weight_mean"),
+                "mean_exposure": ew_m.get("mean_exposure"),
+                "trade_count": ew_m["trade_count"],
+                "allocated_stock_count": ew_m["allocated_stock_count"],
+                "first_day_suspended_count": len(ew_m["first_day_suspended_tickers"]),
+                "residual_uninvested_cash_final": ew_m["residual_uninvested_cash_final"],
+                "market_index_total_return": idx_m.get("total_return"),
+                "market_index_sharpe": idx_m.get("sharpe"),
+                "account_value_csv": manifest["account_value_csv"],
+                "data_sha256": manifest["input_sha256"]["data"],
+            }
+        )
+
+    summary_df = pd.DataFrame(summary_rows)
+    csv_path = resolved_out_root / f"folds_equal_weight_{split}_summary.csv"
+    json_path = resolved_out_root / f"folds_equal_weight_{split}_summary.json"
+    summary_df.to_csv(csv_path, index=False)
+
+    payload = {
+        "status": "completed",
+        "baseline_name": "equal_weight_annual_reset_v2",
+        "reset_policy": "per_fold_annual_full_cash_reset",
+        "split": split,
+        "folds_root": str(resolved_folds_root),
+        "output_root": str(resolved_out_root),
+        "summary_csv": str(csv_path),
+        "folds": summary_rows,
+    }
+    write_json(json_path, payload)
+    return payload

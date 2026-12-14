@@ -7,6 +7,7 @@ from baselines.equal_weight import (
     UNIT_MODES,
     EqualWeightConfig,
     run_equal_weight_baseline,
+    run_equal_weight_folds,
     simulate_equal_weight,
 )
 
@@ -16,5 +17,6 @@ __all__ = [
     "TRADABILITY_POLICIES",
     "UNIT_MODES",
     "run_equal_weight_baseline",
+    "run_equal_weight_folds",
     "simulate_equal_weight",
 ]
