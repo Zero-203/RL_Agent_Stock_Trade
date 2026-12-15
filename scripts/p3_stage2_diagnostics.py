@@ -45,11 +45,16 @@ def describe(directory):
     row = {
         "fold": cfg["dataset_name"], "algorithm": cfg["algorithm"], "seed": cfg["seed"],
         "mode": mode, "lambda": env.get("concentration_lambda", 0),
+        "action_notional_ratio": env.get("action_notional_ratio"),
+        "learning_rate": cfg["model_kwargs"]["learning_rate"],
+        "initial_action_bias": cfg["model_kwargs"].get("initial_action_bias", 0.0),
         "ent_coef": cfg["model_kwargs"]["ent_coef"], "requested": cfg["requested_timesteps"],
         "actual": cfg["actual_timesteps"], "seconds": model["duration_seconds"],
         "concentration_pass": metrics["top1_weight_mean"] < .20
         and (metrics["effective_n"] or 0) >= 10,
         "max_account_difference": check["max_account_difference"],
+        "buy_days": actions.loc[actions.executed_shares > 0, "date"].nunique(),
+        "sell_days": actions.loc[actions.executed_shares < 0, "date"].nunique(),
         "action_abs_p95": actions.model_action.abs().quantile(.95),
         "model_sha256": check["model_sha256"], "val_sha256": cfg["data_hashes"]["val_csv"],
         "revision": model["runtime"]["git_revision"], "run_id": model["run_id"],
@@ -77,7 +82,8 @@ def main():
     frame = pd.DataFrame([row for row in rows if row is not None])
     if frame.empty:
         raise ValueError("No verified pilot replays")
-    keys = ["fold", "algorithm", "mode", "lambda", "ent_coef", "requested"]
+    keys = ["fold", "algorithm", "mode", "lambda", "ent_coef", "action_notional_ratio",
+            "learning_rate", "initial_action_bias", "requested"]
     if frame.duplicated(keys).any() or (frame.groupby("fold").val_sha256.nunique() > 1).any():
         raise ValueError("Duplicate conditions or inconsistent validation files")
     frame.sort_values(keys).to_csv(args.root / "pilot_diagnostics.csv", index=False)
