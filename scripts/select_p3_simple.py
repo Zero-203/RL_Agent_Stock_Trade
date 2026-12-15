@@ -10,12 +10,13 @@ from statistics import mean
 
 PAIRS = {(algorithm, seed) for algorithm in ("sac", "tqc") for seed in (42, 2024, 2026)}
 CANDIDATES = (2, 5, 10)
+STAGE2_CANDIDATES = (0.05, 0.10, 0.20)
 
 
 def select(rows, *, fold=None, pilot=False):
     if pilot and fold not in ("fold_1", "fold_2"):
         raise ValueError("Stage-2 pilots require fold_1 or fold_2")
-    candidates = (0.05, 0.10, 0.20) if fold else CANDIDATES
+    candidates = STAGE2_CANDIDATES if fold else CANDIDATES
     key = "a_min" if fold else "q_min"
     pairs = {(algo, 42) for algo in ("sac", "tqc")} if pilot else PAIRS
     groups = {q: {} for q in candidates}
@@ -88,6 +89,8 @@ def select(rows, *, fold=None, pilot=False):
                 "rejection_rate": rate, "mean_exposure": exposure,
                 "active_trade_days": days, "first_trade_date": row["first_trade_date"] or None,
                 "nonempty_in_band": days > 0 and exposure > 0 and rate is not None and .05 <= rate <= .85,
+                "effective_n": float(row["effective_n"]) if row.get("effective_n") else None,
+                "top1_weight_mean": float(row["top1_weight_mean"]) if row.get("top1_weight_mean") else None,
             }
         value = float(row["sharpe"]) if row["sharpe"] else None
         groups[q][pair] = value if value is not None and math.isfinite(value) else None
@@ -114,9 +117,17 @@ def select(rows, *, fold=None, pilot=False):
         # Stage 2 needs joint review of exposure and entry before any freeze.
         for record in records:
             record["diagnostics"] = diagnostics[record[key]]
+        in_band = {}
+        for algo, seed in sorted(pairs):
+            pair_id = f"{algo}:{seed}"
+            in_band[pair_id] = [
+                q for q in candidates
+                if diagnostics[q].get(pair_id, {}).get("nonempty_in_band")
+            ]
         return {
             "fold": fold, "run_type": "pilot" if pilot else "main",
             "selection_status": "pending_review", "candidates": records,
+            "nonempty_candidates_in_band": in_band,
             "data_sha256": shared[0] if shared else None,
             "threshold_implementation_sha256": implementation,
             "model_hashes": {f"{a}:{s}": h for (a, s), h in sorted(model_hashes.items())},

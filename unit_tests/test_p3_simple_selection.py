@@ -45,6 +45,8 @@ class SimpleSelectionTests(unittest.TestCase):
         rows[0].update(active_trade_days="0", first_trade_date="", mean_exposure="0", sharpe="")
         result = select(rows, fold="fold_1", pilot=True)
         self.assertEqual(result["selection_status"], "pending_review")
+        self.assertEqual(result["nonempty_candidates_in_band"]["sac:42"], [.1, .2])
+        self.assertEqual(result["nonempty_candidates_in_band"]["tqc:42"], [.05, .1, .2])
         self.assertIsNone(result["candidates"][0]["mean_sharpe"])
         self.assertFalse(result["candidates"][0]["diagnostics"]["sac:42"]["nonempty_in_band"])
         rows[-1]["dataset_name"] = "fold_2"
