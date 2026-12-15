@@ -1,0 +1,229 @@
+{
+  "schema_version": "stage2_p4_critic_frozen_v1",
+  "selection_rule_version": "p4_val_closed_loop_v2",
+  "config_path": "config/train_model_stage2_p4.json",
+  "config_sha256": "1d4199192dd78c0999d7757db0b00eca309b319bd8b7d43747a8752542feae2d",
+  "seeds": [
+    42,
+    2024,
+    2026
+  ],
+  "folds": {
+    "fold_1": {
+      "sac": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-3008ae69ec52",
+        "threshold_condition_sha256": "3008ae69ec5209f08493602cdb301e34d219a148cac35c90ed35f525517da789",
+        "threshold_config": {
+          "delta_threshold": 0.03514,
+          "rule": "critic_delta_v1",
+          "summary": "min_q"
+        },
+        "validation_mean_sharpe": -0.256225654457162,
+        "validation_mean_return": -0.0654495524516349,
+        "validation_mean_rejection_rate": 0.22222222222222224,
+        "validation_mean_exposure": 0.993390471570612,
+        "unthresholded_mean_sharpe": -0.275256878678727,
+        "unthresholded_mean_return": -0.06950666485309014,
+        "evaluated_candidates": [
+          -0.24879,
+          0.0,
+          0.03514,
+          0.33926,
+          0.6142
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_1_sac.json"
+      },
+      "tqc": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-379ba90e98f6",
+        "threshold_condition_sha256": "379ba90e98f6aab75ced4a6e943598583058fa53f3c08f612ad6ce9d9c5d5bf1",
+        "threshold_config": {
+          "delta_threshold": 0.0,
+          "rule": "critic_delta_v1",
+          "summary": "truncated_quantile_mean"
+        },
+        "validation_mean_sharpe": -0.019862190289132258,
+        "validation_mean_return": -0.02908303512148706,
+        "validation_mean_rejection_rate": 0.07647907647907648,
+        "validation_mean_exposure": 0.9929583968332895,
+        "unthresholded_mean_sharpe": 0.0371790505148468,
+        "unthresholded_mean_return": -0.017082307967140792,
+        "evaluated_candidates": [
+          -0.04062,
+          0.0,
+          0.16473,
+          0.35916,
+          0.53948
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_1_tqc.json"
+      }
+    },
+    "fold_2": {
+      "sac": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-efc4d972c5b0",
+        "threshold_condition_sha256": "efc4d972c5b0c5f2cb232549a8ed590758df7c207c8c4bfc1e6b11183493cc2e",
+        "threshold_config": {
+          "delta_threshold": 0.93198,
+          "rule": "critic_delta_v1",
+          "summary": "min_q"
+        },
+        "validation_mean_sharpe": 0.09205000656782951,
+        "validation_mean_return": 0.005144433612091566,
+        "validation_mean_rejection_rate": 0.8138528138528138,
+        "validation_mean_exposure": 0.8827017405021534,
+        "unthresholded_mean_sharpe": 0.1962433888223396,
+        "unthresholded_mean_return": 0.02749957135030978,
+        "evaluated_candidates": [
+          -0.2344,
+          0.0,
+          0.04912,
+          0.43811,
+          0.93198
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_2_sac.json"
+      },
+      "tqc": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-f4bd3ef9b8d7",
+        "threshold_condition_sha256": "f4bd3ef9b8d7af14bb002b2d359cf12f96be702e8020655461fba20e66ec1235",
+        "threshold_config": {
+          "delta_threshold": 0.69124,
+          "rule": "critic_delta_v1",
+          "summary": "truncated_quantile_mean"
+        },
+        "validation_mean_sharpe": -0.18760833713963818,
+        "validation_mean_return": -0.018042623713263855,
+        "validation_mean_rejection_rate": 0.733044733044733,
+        "validation_mean_exposure": 0.8900816561993502,
+        "unthresholded_mean_sharpe": -0.07258153102080697,
+        "unthresholded_mean_return": -0.01911510644313763,
+        "evaluated_candidates": [
+          0.0,
+          0.10092,
+          0.26231,
+          0.44029,
+          0.69124
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_2_tqc.json"
+      }
+    },
+    "fold_3": {
+      "sac": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-99024f2dd960",
+        "threshold_condition_sha256": "99024f2dd9609fb414a648f111dbb4f047e2f7bb83140dec887ccdc5e11ac5c9",
+        "threshold_config": {
+          "delta_threshold": 0.01773,
+          "rule": "critic_delta_v1",
+          "summary": "min_q"
+        },
+        "validation_mean_sharpe": 1.6123127437900895,
+        "validation_mean_return": 0.3548566966819307,
+        "validation_mean_rejection_rate": 0.1616161616161616,
+        "validation_mean_exposure": 0.9915029565736067,
+        "unthresholded_mean_sharpe": 1.5992518864446834,
+        "unthresholded_mean_return": 0.35957273830765707,
+        "evaluated_candidates": [
+          -0.25044,
+          0.0,
+          0.01773,
+          0.39909,
+          0.85818
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_3_sac.json"
+      },
+      "tqc": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-659026121fa3",
+        "threshold_condition_sha256": "659026121fa376c3b0900f8626888f9663b9782471d02c8cde3d43608623d617",
+        "threshold_config": {
+          "delta_threshold": 0.0658,
+          "rule": "critic_delta_v1",
+          "summary": "truncated_quantile_mean"
+        },
+        "validation_mean_sharpe": 1.5474014268638518,
+        "validation_mean_return": 0.3368565962835694,
+        "validation_mean_rejection_rate": 0.08225108225108226,
+        "validation_mean_exposure": 0.9942412259181594,
+        "unthresholded_mean_sharpe": 1.5494599502121427,
+        "unthresholded_mean_return": 0.3371911630566036,
+        "evaluated_candidates": [
+          0.0,
+          0.0658,
+          0.25713,
+          0.45012,
+          0.70901
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_3_tqc.json"
+      }
+    },
+    "fold_4": {
+      "sac": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-416e7c5987d4",
+        "threshold_condition_sha256": "416e7c5987d4413a794b21bf45c02423dfde9fe847dc7b31d7067b309a091004",
+        "threshold_config": {
+          "delta_threshold": 0.19113,
+          "rule": "critic_delta_v1",
+          "summary": "min_q"
+        },
+        "validation_mean_sharpe": 0.7899114969358508,
+        "validation_mean_return": 0.10078469366243237,
+        "validation_mean_rejection_rate": 0.47701149425287354,
+        "validation_mean_exposure": 0.991431817559356,
+        "unthresholded_mean_sharpe": 0.7080848199312372,
+        "unthresholded_mean_return": 0.092394968074533,
+        "evaluated_candidates": [
+          -0.35942,
+          0.0,
+          0.01562,
+          0.19113,
+          0.59423
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_4_sac.json"
+      },
+      "tqc": {
+        "selection_status": "selected",
+        "selection_reason": "unique_highest_validation_mean_sharpe",
+        "threshold_mode": "critic",
+        "threshold_condition_id": "critic-a5b1b21a542d",
+        "threshold_condition_sha256": "a5b1b21a542db0ae3bd417bd2f4e1d1625340d914554a2c19e99ad3d25952bd6",
+        "threshold_config": {
+          "delta_threshold": 0.55006,
+          "rule": "critic_delta_v1",
+          "summary": "truncated_quantile_mean"
+        },
+        "validation_mean_sharpe": 0.610187171173897,
+        "validation_mean_return": 0.07472045853302885,
+        "validation_mean_rejection_rate": 0.7485632183908045,
+        "validation_mean_exposure": 0.9438413015905388,
+        "unthresholded_mean_sharpe": -0.00307561892319852,
+        "unthresholded_mean_return": -0.011882660742897936,
+        "evaluated_candidates": [
+          -0.01448,
+          0.0,
+          0.1822,
+          0.3337,
+          0.55006
+        ],
+        "audit_json": "results/stage2_p4_validation/frozen_thresholds/critic_threshold_selected_fold_4_tqc.json"
+      }
+    }
+  }
+}
