@@ -49,6 +49,14 @@ class SimpleSelectionTests(unittest.TestCase):
         self.assertEqual(result["nonempty_candidates_in_band"]["tqc:42"], [.05, .1, .2])
         self.assertIsNone(result["candidates"][0]["mean_sharpe"])
         self.assertFalse(result["candidates"][0]["diagnostics"]["sac:42"]["nonempty_in_band"])
+        self.assertEqual(result["missing_or_invalid_controls"], ["sac:42", "tqc:42"])
+        control = dict(rows[0], threshold_mode="none", threshold_config="{}", sharpe=".15")
+        paired = select([*rows, control], fold="fold_1", pilot=True)
+        self.assertAlmostEqual(paired["candidates"][1]["paired_sharpe_delta"]["sac:42"], .05)
+        self.assertIsNone(paired["candidates"][0]["paired_sharpe_delta"]["sac:42"])
+        self.assertEqual(paired["missing_or_invalid_controls"], ["tqc:42"])
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            select([*rows, control, control], fold="fold_1", pilot=True)
         rows[-1]["dataset_name"] = "fold_2"
         with self.assertRaisesRegex(ValueError, "fold"):
             select(rows, fold="fold_1", pilot=True)

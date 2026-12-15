@@ -22,6 +22,7 @@ def select(rows, *, fold=None, pilot=False):
     groups = {q: {} for q in candidates}
     diagnostics = {q: {} for q in candidates}
     model_hashes = {}
+    controls = {}
     condition_ids = {}
     shared = None
     implementation = None
@@ -55,6 +56,12 @@ def select(rows, *, fold=None, pilot=False):
         if model_hashes.setdefault(pair, row["model_sha256"]) != row["model_sha256"]:
             raise ValueError(f"Model changed for {pair}")
         if row["threshold_mode"] == "none":
+            if fold:
+                pair_id = f"{pair[0]}:{pair[1]}"
+                if pair_id in controls:
+                    raise ValueError(f"Duplicate no-threshold control for {pair_id}")
+                score = float(row["sharpe"]) if row["sharpe"] else None
+                controls[pair_id] = score if score is not None and math.isfinite(score) else None
             continue
         config = json.loads(row["threshold_config"])
         q = config.get(key)
@@ -85,6 +92,8 @@ def select(rows, *, fold=None, pilot=False):
             days = int(float(row["active_trade_days"]))
             if rate is not None and not 0 <= rate <= 1:
                 raise ValueError("Invalid rejection rate")
+            if not math.isfinite(exposure) or exposure < 0 or days < 0:
+                raise ValueError("Invalid exposure or trade days")
             diagnostics[q][f"{pair[0]}:{pair[1]}"] = {
                 "rejection_rate": rate, "mean_exposure": exposure,
                 "active_trade_days": days, "first_trade_date": row["first_trade_date"] or None,
@@ -117,6 +126,10 @@ def select(rows, *, fold=None, pilot=False):
         # Stage 2 needs joint review of exposure and entry before any freeze.
         for record in records:
             record["diagnostics"] = diagnostics[record[key]]
+            record["paired_sharpe_delta"] = {
+                pid: score - controls[pid] if score is not None and controls.get(pid) is not None else None
+                for pid, score in record["validation_sharpe"].items()
+            }
         in_band = {}
         for algo, seed in sorted(pairs):
             pair_id = f"{algo}:{seed}"
@@ -128,6 +141,8 @@ def select(rows, *, fold=None, pilot=False):
             "fold": fold, "run_type": "pilot" if pilot else "main",
             "selection_status": "pending_review", "candidates": records,
             "nonempty_candidates_in_band": in_band,
+            "control_sharpe": controls,
+            "missing_or_invalid_controls": sorted(pid for pid in in_band if controls.get(pid) is None),
             "data_sha256": shared[0] if shared else None,
             "threshold_implementation_sha256": implementation,
             "model_hashes": {f"{a}:{s}": h for (a, s), h in sorted(model_hashes.items())},
