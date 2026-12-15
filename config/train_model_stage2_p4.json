@@ -13,7 +13,7 @@
     "sell_cost_pct": 0.001,
     "reward_scaling": 1.0,
     "action_notional_ratio": 0.05,
-    "concentration_lambda": 0.0015,
+    "concentration_lambda": 0.002,
     "observation_clipping": 0.25,
     "random_episode_start": true,
     "episode_length": 504,
@@ -53,7 +53,7 @@
       "gamma": 0.99,
       "train_freq": 1,
       "gradient_steps": 1,
-      "ent_coef": 0.005,
+      "ent_coef": "auto_0.1",
       "policy_kwargs": {
         "net_arch": [
           256,
@@ -71,7 +71,7 @@
       "gamma": 0.99,
       "train_freq": 1,
       "gradient_steps": 1,
-      "ent_coef": 0.005,
+      "ent_coef": "auto_0.1",
       "top_quantiles_to_drop_per_net": 4,
       "policy_kwargs": {
         "net_arch": [
