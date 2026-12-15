@@ -141,9 +141,29 @@ class BacktestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires previous_close"):
             prepare(model, bad_path, "test")
         env = build_environment(frame, config, training=False)
-        with self.assertRaisesRegex(NotImplementedError, "notional_ratio_v1"):
+        with self.assertRaisesRegex(ValueError, "notional_ratio_v1"):
             replay(ConstantModel([1, 1]), env, ["AAA", "BBB"], threshold_mode="simple",
                    threshold_config={"q_min": 5})
+
+    def test_stage2_ratio_rejection_and_rounding_are_distinct(self):
+        _, frame, config = self.stage2_market()
+        env = build_environment(frame, config, training=False)
+        _, actions, _, _ = replay(ConstantModel([.3, .3]), env, ["AAA", "BBB"],
+                                  threshold_mode="simple",
+                                  threshold_config={"rule": "notional_ratio_v1", "a_min": .4})
+        self.assertEqual(actions.reason.tolist(), ["simple_threshold", "integer_rounding"])
+        self.assertEqual(actions.raw_requested_shares.tolist(), [1, 0])
+        self.assertFalse(actions.executed_shares.any())
+
+    def test_stage2_suspension_after_ratio_acceptance(self):
+        _, frame, config = self.stage2_market()
+        frame.loc[frame.tic == "BBB", "tradable"] = False
+        env = build_environment(frame, config, training=False)
+        _, actions, _, _ = replay(ConstantModel([1, 1]), env, ["AAA", "BBB"],
+                                  threshold_mode="simple",
+                                  threshold_config={"rule": "notional_ratio_v1", "a_min": .1})
+        self.assertTrue(actions.threshold_accepted.all())
+        self.assertEqual(actions.reason.tolist(), ["filled", "not_tradable"])
 
     def test_cash_only_portfolio_metrics(self):
         _, frame, config = self.stage2_market()

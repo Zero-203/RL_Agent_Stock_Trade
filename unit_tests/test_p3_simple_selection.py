@@ -33,6 +33,24 @@ def results(scores):
 
 
 class SimpleSelectionTests(unittest.TestCase):
+    def test_pilot_reviews_one_fold_and_keeps_empty_paths_visible(self):
+        rows = [r for r in results({2: .1, 5: .2, 10: .3}) if r["seed"] == 42]
+        for row in rows:
+            ratio = {"2": .05, "5": .10, "10": .20}[row["threshold_condition_id"]]
+            row.update(dataset_name="fold_1", run_type="pilot",
+                       environment=json.dumps({"env_version": "v2_scale_invariant"}),
+                       threshold_config=json.dumps({"rule": "notional_ratio_v1", "a_min": ratio}),
+                       simple_rejection_rate=".5", mean_exposure=".9", active_trade_days="20.0",
+                       first_trade_date="2022-01-04")
+        rows[0].update(active_trade_days="0", first_trade_date="", mean_exposure="0", sharpe="")
+        result = select(rows, fold="fold_1", pilot=True)
+        self.assertEqual(result["selection_status"], "pending_review")
+        self.assertIsNone(result["candidates"][0]["mean_sharpe"])
+        self.assertFalse(result["candidates"][0]["diagnostics"]["sac:42"]["nonempty_in_band"])
+        rows[-1]["dataset_name"] = "fold_2"
+        with self.assertRaisesRegex(ValueError, "fold"):
+            select(rows, fold="fold_1", pilot=True)
+
     def test_tied_means_choose_smaller_intervention(self):
         self.assertEqual(
             select(results({2: 0.25, 5: 0.25 + 5e-10, 10: 0.1}))["selected_q_min"], 2
