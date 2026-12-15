@@ -4,6 +4,75 @@
 
 **P3 的 T26 与 T28 独立部分已完成。G2A 等待 P4 的 SAC/TQC 结果和双方冻结。** 目前可开展 T27 和 P4 开发折实验。按[环境交接单 §6.4](handoff_stage2_environment_v1.md#64-约定执行顺序与-g2-启动门禁)，T29 正式训练、T30 门限冻结及 G2B 交接尚未执行。没有用测试集选参数或评价模型。
 
+## P4 从这里开始
+
+请在自己的阶段二分支上以 `P1_all@1f93dc3` 为起点，按[执行计划](../阶段二开发、验证与测试执行计划.md)完成 T27、T28。P3 的模型和本机结果目录均不影响 P4 开工。**第一批回传材料是同一环境下的四个 SAC/TQC 开发折模型及对应验证记录。**
+
+| 步骤 | P4 要做的事 | 对齐要求 |
+|---|---|---|
+| 1. 重建数据 | 按 [G1 §6.1](handoff_stage2_environment_v1.md#61-本地数据准备)从阶段一冻结源生成四折，已有数据先核对下方指纹 | 只用 Fold 1、2 的训练集与验证集做 Pilot，seed 42 |
+| 2. 完成 T27 | 新建 `config/train_model_stage2_p4.json`，适配 Critic 诊断和闭环筛选 | 对齐 [P3 候选配置](../../config/train_model_stage2_p3_candidate.json) 的 `data`、`environment`，保留 SAC/TQC 自身算法参数。PPO 的偏置初始化仅供 P3 使用 |
+| 3. 完成 T28 | 比较原环境、金额动作、去量纲、相对奖励和集中度惩罚。先跑 λ=0 对照，再核对 τ=0.05、λ=0.0015 | 比较自动熵和固定 0.005。TQC 的 `top_quantiles_to_drop_per_net` 取 2、4 分开执行 `p4_critic_diagnostics.py scan`，分别标定阈值 |
+| 4. 联合复核 | 交回下列四个完整模型，P3 用同一模型配对回放无门限与三档简单门限 | P3/P4 逐项确认 G2A 后再冻结配置。若公共参数需要调整，先在开发折做最小配对复核 |
+
+P4 配置可运行后，在仓库根目录用以下命令生成一组配对模型。每次切换消融条件时请为模型、日志和结果指定独立输出目录，避免覆盖。步数是建议请求值，清单记录实际步数。
+
+```powershell
+foreach ($fold in 'fold_1','fold_2') {
+    foreach ($algo in 'sac','tqc') {
+        python scripts/train_template.py --config config/train_model_stage2_p4.json --dataset $fold --algorithm $algo --seed 42 --run-type pilot --timesteps 20000 --device cuda
+        if ($LASTEXITCODE -ne 0) { throw "Pilot failed for $fold / $algo" }
+    }
+}
+```
+
+### 回传清单
+
+| 折 | 验证区间 | 建议的交接路径 |
+|---|---|---|
+| Fold 1 | 2022-01-04 至 2022-12-16 | `fold_1/sac.zip`、`fold_1/tqc.zip` |
+| Fold 2 | 2023-01-03 至 2023-12-15 | `fold_2/sac.zip`、`fold_2/tqc.zip` |
+
+- 保留模型内置的 `metadata.txt`，直接复制原始 ZIP 即可。附每个模型的训练清单、实际配置、代码提交、模型 SHA256、验证指标和对账结果，注明对应折、算法、种子及实际步数。
+- 请附动作分位数、集中度、低价股（低于 5 元）与高价股（高于 100 元）是否达到 2%–5% 仓位、Critic 首日 `day0_delta` 和轨迹分位数、首笔成交、活跃日、拒绝率、平均仓位及失败项。全程拒单或近似空仓的候选需标记并排除。
+- P3 收到后按本文末尾的配对命令回放，向 P4 返回每折的 `summary.csv`、`review.json` 和异常清单。双方仍需确认拒绝率口径、近似空仓判定、超参、门限候选、选优规则及年度重置基线。
+
+### 数据核对
+
+比对原始清单、折清单及各折六个 CSV 的内容指纹。P3 原始清单 SHA256 为 `802e0f4ba828a61404079c4a629e1523aacd48a004b674fccb775dee2fd61a05`，四折根清单为 `250f73066f7f4bdc3a9317c3967c2603e8f7fec0a672593c1573bb234324eaae`。如根清单跨机不同，逐项排查来源和文件指纹。验证基线每年独立满现 100 万，48 股等预算，双边费率各 0.001，整模拟单位，停牌保留现金，年化 252，无风险利率 0。按[复现入口](../modules/module_stage2_p3_pilot.md#复现入口)运行四折基线。
+
+<details>
+<summary>展开查看四折共 24 个 CSV 的 SHA256。测试文件仅列指纹，禁止用于调参和选优。</summary>
+
+| 折 | 文件 | SHA256 |
+|---|---|---|
+| 1 | `train_data.csv` | `c11e3cca43a20acc391b8ca09a14220c2526553949b9e1341e8c315b03f0c968` |
+| 1 | `train_index.csv` | `4901edb5a5082455812cd71586b127a0bb69b44de9673557c60f48183962b841` |
+| 1 | `val_data.csv` | `aade70b0f69a00a9c0c8e6558ed8c9b21faa90cb3003220fb0180813b536cddf` |
+| 1 | `val_index.csv` | `1cc4ffeb7c0dc9009e54adb39a15fcf38819da3345f0705dd708e361b510ec6a` |
+| 1 | `trade_data.csv` | `16d3b53050214e3a08565f3c65b6b930d8c1e85c5fe1d4baa4cc17337a618be4` |
+| 1 | `test_index.csv` | `0152d581b1905aa21d1db203bb3a9dec91d8b961d3ff5b50f1d8bfe76902675c` |
+| 2 | `train_data.csv` | `159c5de36d663ca4586ba3fd1c9e4a306b2c3683d53945e8d69038ff2b7dffcf` |
+| 2 | `train_index.csv` | `12361dfeef8a2adf51eec1e470914e5ef09bf643aad891ba75de5e8709183c27` |
+| 2 | `val_data.csv` | `b84958994cf97dd8998bbdc9c43c99a2183725713c75a29f96dea90bd26036c6` |
+| 2 | `val_index.csv` | `e607453f3ea29145a2a9f8135bd24e451597f8b7fd639636dd9b3f79f1750bf7` |
+| 2 | `trade_data.csv` | `a2b282ee022f5151e9988187aab6011747df6fdd60b4fca1eb6173301ea50560` |
+| 2 | `test_index.csv` | `5202656768babcbe4bef0f49ce8055d81d65512b8c3d392a4badfb638d1f718d` |
+| 3 | `train_data.csv` | `6ef9d1c0486b0ff1cecb1aadc0baf4eea2a09892ddf1c10f49b0ddcbb34c20c3` |
+| 3 | `train_index.csv` | `ab01d895d77d5c81ccaeff00767a89ad9c80dadb453758d2e6a1d4b0e309380b` |
+| 3 | `val_data.csv` | `adea16909ae95835eac1898c210765683cfe304b7b413423a7455495846bb624` |
+| 3 | `val_index.csv` | `4ba5d8ca89e42d9ab0b718e501b53d5bc92fa83cb309d932034d34c8442952bd` |
+| 3 | `trade_data.csv` | `2f96a0811ebbb09e62a2617d079a1dd8dc42177311809ceb9028411b1f942d62` |
+| 3 | `test_index.csv` | `baf2dc84eac3bf262217993c30414fa45898ef94ed46b9cfe78d231a471c8f41` |
+| 4 | `train_data.csv` | `3edf3b7cac59a5fad617d2ba559c114a79aa2dcb94e2bcfbd6dcefb7bac616c6` |
+| 4 | `train_index.csv` | `11b82cf6ba5494d6999dd25278600f15b0f5468c8c03606363cdc2baf1eaad2f` |
+| 4 | `val_data.csv` | `c8ccf7652f4a58f8ab8465615fba0ba5880c68a6883c45dffcd9b7cad657c1f4` |
+| 4 | `val_index.csv` | `7ed24c89783143c3e6310318982348caba4e1db4b9617578a2f34e9f7c4125e9` |
+| 4 | `trade_data.csv` | `c65fdfef96c089aeca0620a2a3c498edcd019d63954968d1e47d5116728cffd8` |
+| 4 | `test_index.csv` | `c23c1688e0c57698e57a2fedd6fd6d61a827e363b4821c8adcfadbe88d218eda` |
+
+</details>
+
 ## P3 推荐对齐的配置
 
 保留 G1 v2 环境和 τ=0.05，λ=0.0015，随机训练回合 504 日。PPO 和 RecurrentPPO 均使用学习率 0.00005，熵系数 0.01，n_steps=512。新建的 [候选配置](../../config/train_model_stage2_p3_candidate.json) 中，PPO 动作层偏置初值设为 0.10，RecurrentPPO 为 0.12。仅在训练开始时统一初始化，此后偏置随梯度更新。推理、成交顺序、资金约束和环境源码保持原样。原 [零惩罚配置](../../config/train_model_stage2_p3.json) 继续保留。
@@ -18,7 +87,7 @@
 - 四组均达到最大权重低于 20%、有效持股数至少 10。每组低价股和高价股进入 2%–5% 仓位区间的天数均至少 229 天。高价股为 600519.SS。每组该股仅买入成交 3–4 次，区间天数反映了持仓持续时间。组合各有 56–83 个卖出日，平均股票仓位超过 99%。正向初始化可能使策略偏向长期持有。
 - 每折验证 232 日，seed 42，请求 20,000 步，实际 20,480。Fold 2 的 PPO 低于等权，Fold 1 两个算法的 Sharpe 均为负。短预算、单种子和两折结果仅支持下一轮候选，无法证明持续超额收益。正式训练后还要检查集中度是否反弹。
 - P3 共 2 次短流程和 46 次开发实验。48 次均完成重载与逐股核对，单次 11,088 个成交单元完全相同，账户最大绝对差不超过 5.83 × 10⁻¹⁰ 元。25 次 RecurrentPPO 通过跨步状态和回合重置检查。P3 已复核 G2A 第 ①、②、④ 项在本方的表现。第 ③ 项需要 P4 的真实模型。
-- PPO 候选运行版本为 ec38784，RecurrentPPO 为 1b599c3。原始输出依次位于 `results/p3_g2a_fix/init_lr/<fold>/ppo` 与 `results/p3_g2a_fix/init12_lr/<fold>/recurrentppo`。各目录内 m 为模型，r 为训练与验证，check 为独立回放。交接包按 `pilot/<fold>/<algorithm>` 整理。复现时在[首轮复现命令](../modules/module_stage2_p3_pilot.md#复现入口)中换用候选配置，保留 pilot、seed 42 和 20,000 步参数。
+- PPO 候选运行版本为 ec38784，RecurrentPPO 为 1b599c3。以下路径为 P3 本地留档，未随本分支上传。原始输出依次位于 `results/p3_g2a_fix/init_lr/<fold>/ppo` 与 `results/p3_g2a_fix/init12_lr/<fold>/recurrentppo`。各目录内 m 为模型，r 为训练与验证，check 为独立回放。可选离线交接包按 `pilot/<fold>/<algorithm>` 整理。复现时在[首轮复现命令](../modules/module_stage2_p3_pilot.md#复现入口)中换用候选配置，保留 pilot、seed 42 和 20,000 步参数。
 
 ## 修复对照
 
@@ -46,12 +115,6 @@
 | 2 | RPPO | 0.05 | 5 | 0.12 | 20480 | 14.73% | 22.62 | 99.12% | 230/229 | 78/75 | +4.04% | 188 |
 | 1 | PPO | 0.05 | 25 | 0.0 | 30208 | 28.19% | 6.92 | 99.05% | 68/0 | 191/190 | -7.58% | 355 |
 | 1 | RPPO | 0.05 | 25 | 0.0 | 30208 | 31.85% | 5.44 | 98.96% | 67/0 | 196/193 | -3.32% | 514 |
-
-## P4 可以直接开始的工作
-
-1. 基于 `P1_all@1f93dc3` 完成 T27 和 T28。使用 G1 v2 环境，先跑零惩罚对照，再对齐 τ=0.05、λ=0.0015 的开发折。P3 的动作初始化只用于 PPO 系列。SAC/TQC 仍按计划比较自动熵与固定 0.005，TQC 分别诊断 drop 2、4。
-2. 先发回 Fold 1、2 各一对同配置环境的 SAC 和 TQC，共四个真实 Pilot ZIP，保留内置元数据、训练清单和逐折验证结果。使用 seed 42、`run_type=pilot`，建议请求 20,000 步。请同时记录动作分位数、集中度、高低价建仓、Critic 首日与轨迹诊断、首笔成交、拒绝率、平均仓位和失败项。若两折结果要求调整公共环境参数，先做最小配对复核。
-3. 比对原始清单、折清单及各折六个 CSV 的内容指纹。P3 原始清单 SHA256 为 `802e0f4ba828a61404079c4a629e1523aacd48a004b674fccb775dee2fd61a05`，四折根清单为 `250f73066f7f4bdc3a9317c3967c2603e8f7fec0a672593c1573bb234324eaae`。如根清单跨机不同，逐项排查来源和文件指纹。验证基线每年独立满现 100 万，48 股等预算，双边费率各 0.001，整模拟单位，停牌保留现金，年化 252，无风险利率 0。按[复现入口](../modules/module_stage2_p3_pilot.md#复现入口)运行四折基线。
 
 ## P3 复核与后续任务
 
