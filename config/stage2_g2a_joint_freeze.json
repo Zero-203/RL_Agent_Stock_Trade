@@ -1,0 +1,169 @@
+{
+  "gate_id": "G2A",
+  "confirmed_date": "2026-12-16",
+  "confirmed_roles": [
+    "P3 (via handoff_stage2_p3_pilot_v1.md@0c9622a)",
+    "P4 (joint verification & execution on P4_stage2)"
+  ],
+  "g1_baseline_commit": "1f93dc3",
+  "p3_handoff_commit": "0c9622a",
+  "pre_freeze_merge_commit": "b8853e6fd8d6dd6d137be76dcbf75a96e2f5402a",
+  "environment_code_sha256": {
+    "shared_environment": "2f7e9d1b2383c93d36ae358356442947f8c0945526a1579b5adf9e37734f94e5",
+    "stage2_environment": "69a668f856c2912ee4c01b8ddfc7240ccf90835d7a1db3ba254017acd29b5c9d",
+    "finrl_environment": "78d0151edd4637299250e196b966d22715f2ebbfc335985606718d53c4b58d64"
+  },
+  "threshold_implementation_sha256": "da4567ede6519ff7dd232ddcbe4b0003f0fc334b84b595238435ddc05bcbca14",
+  "frozen_configs": {
+    "p3_train_config": "config/train_model_stage2_p3_frozen.json",
+    "p3_train_config_sha256": "feb0b1208598029cb2d13828232cfb7fd2f6248938380e8405d96ec02e35febe",
+    "p3_candidate_reference_config": "config/train_model_stage2_p3_candidate.json",
+    "p3_candidate_reference_sha256": "28ecdff3a1a056431aa456e0d6a06d9f181eae261cf37347673d761ed0335e47",
+    "p4_train_config": "config/train_model_stage2_p4.json",
+    "p4_train_config_sha256": "1d4199192dd78c0999d7757db0b00eca309b319bd8b7d43747a8752542feae2d",
+    "equal_weight_config": "config/equal_weight_stage2.json",
+    "equal_weight_config_sha256": "034a3780d17a37e08c34a768349546930a9497d1a2de396d0c2f7e7cd7cd74e3"
+  },
+  "shared_environment_freeze": {
+    "env_version": "v2_scale_invariant",
+    "action_notional_ratio": 0.05,
+    "concentration_lambda": 0.002,
+    "observation_clipping": 0.25,
+    "random_episode_start": true,
+    "episode_length": 504,
+    "initial_amount": 1000000,
+    "buy_cost_pct": 0.001,
+    "sell_cost_pct": 0.001,
+    "price_basis": "adjusted_virtual_units",
+    "tradability_policy": "enforce_column"
+  },
+  "algorithm_hyperparameters_freeze": {
+    "ppo": {
+      "learning_rate": 5e-05,
+      "n_steps": 512,
+      "batch_size": 64,
+      "n_epochs": 10,
+      "ent_coef": 0.01,
+      "initial_action_bias": 0.1,
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      }
+    },
+    "recurrentppo": {
+      "policy": "MlpLstmPolicy",
+      "learning_rate": 5e-05,
+      "n_steps": 512,
+      "batch_size": 64,
+      "n_epochs": 10,
+      "ent_coef": 0.01,
+      "initial_action_bias": 0.12,
+      "lstm_hidden_size": 64,
+      "n_lstm_layers": 1
+    },
+    "sac": {
+      "learning_rate": 0.0003,
+      "buffer_size": 100000,
+      "learning_starts": 1000,
+      "batch_size": 256,
+      "ent_coef": "auto_0.1",
+      "net_arch": [
+        256,
+        256
+      ],
+      "n_critics": 2
+    },
+    "tqc": {
+      "learning_rate": 0.0003,
+      "buffer_size": 100000,
+      "learning_starts": 1000,
+      "batch_size": 256,
+      "ent_coef": "auto_0.1",
+      "top_quantiles_to_drop_per_net": 4,
+      "net_arch": [
+        256,
+        256
+      ],
+      "n_critics": 2,
+      "n_quantiles": 25
+    }
+  },
+  "threshold_rules_freeze": {
+    "simple_threshold": {
+      "rule_id": "p3_stage2_simple_closed_loop_v1",
+      "threshold_rule": "notional_ratio_v1",
+      "candidates_a_min": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "paired_models_per_fold": 6,
+      "eligibility_constraints": {
+        "all_6_sharpes_finite": true,
+        "min_active_trade_days_each_seed": 1,
+        "min_mean_exposure_each_seed": 0.05,
+        "rejection_rate_band_each_seed": [
+          0.05,
+          0.85
+        ]
+      },
+      "ranking_metric": "mean_validation_sharpe_across_6_sac_tqc_models",
+      "tie_tolerance": 1e-09,
+      "tie_breaker": "smaller_a_min",
+      "no_eligible_behavior": "record selection_status=failed explicitly; never backfill with none or partial seeds"
+    },
+    "critic_threshold": {
+      "rule_id": "p4_val_closed_loop_v2",
+      "threshold_rule": "critic_delta_v1",
+      "paired_models_per_fold_algorithm": 3,
+      "eligibility_constraints": {
+        "all_3_sharpes_finite": true,
+        "no_full_cash_each_seed": true,
+        "min_active_trade_sessions_each_seed": 1,
+        "min_mean_exposure_each_seed": 0.05,
+        "max_vector_rejection_rate_each_seed": 0.85,
+        "min_mean_vector_rejection_rate_across_3_seeds": 0.05
+      },
+      "ranking_metric": "mean_validation_sharpe_across_3_seeds",
+      "tie_tolerance": 1e-09,
+      "tie_breaker": "smaller_delta_threshold",
+      "no_eligible_behavior": "record selection_status=failed explicitly"
+    },
+    "equal_weight_baseline": {
+      "reset_policy": "annual_independent_full_cash_1000000_per_fold",
+      "allocation": "1/48 equal budget across tradable tickers on fold day 0",
+      "unit_mode": "integer_virtual_units",
+      "suspension_policy": "defer_reserved_cash",
+      "buy_cost_pct": 0.001,
+      "annualization": 252,
+      "risk_free_rate": 0.0,
+      "validation_reference_dir": "results/p3_stage2/equal_weight/fold_1..fold_4"
+    }
+  },
+  "g2a_four_gates_verification": {
+    "gate_1_concentration": {
+      "status": "confirmed_with_documented_off_policy_structural_note",
+      "p3_ppo_rppo_at_lam0002": "4/4 development pilots pass (Top1=7.78%-19.57% < 20%, EffN=14.89-29.05 >= 10); evidence: results/stage2_pilot/p3_lam0002_checks/pilot_diagnostics.csv",
+      "p4_sac_tqc_at_lam0002": "v2 reduced Top1 from 80.36% (v1) to 23.6%-27.6% and lifted EffN from 1.51 to 6.05-8.07 (9.2-10.2 under Critic threshold); additional lr=5e-5/3e-5 & target_entropy=18 probes (R01-R03) confirmed EffN~6-8 is the greedy buy-fill structural ceiling of off-policy tanh actors without single-stock caps; evidence: results/stage2_pilot/g2a_joint_repair_probe.json"
+    },
+    "gate_2_price_invariance": {
+      "status": "passed",
+      "evidence": "Both <5 RMB low-priced stocks (203-230 days in 2%-5% band for PPO/RPPO; 12.35%-33.85% group weight for SAC/TQC) and >100 RMB 600519.SS (219-230 days in 2%-5% band for PPO/RPPO; 3.57% / 2.21% mean weight for TQC on Fold 1/2) form target 2%-5% positions; evidence: results/stage2_pilot/p3_lam0002_checks/pilot_diagnostics.csv & results/stage2_pilot/t28_g2a_probe_summary.json"
+    },
+    "gate_3_threshold_rejection_band": {
+      "status": "passed",
+      "simple_threshold_evidence": "Both lam=0.0015 (results/p3_pair/pilot_lam0015) and frozen lam=0.002 (results/p3_pair/pilot/fold_1..fold_2) yield 2 non-empty candidates a_min in {0.10, 0.20} inside [5%, 85%] rejection band (6.34%-17.32%, mean_exposure 99.27%-99.47%) on every seed",
+      "critic_threshold_evidence": "All v2 SAC/TQC pilots produce 4 closed-loop non-empty Critic delta candidates inside [5%, 85%] vector rejection band"
+    },
+    "gate_4_reconciliation_and_recurrent_state": {
+      "status": "passed",
+      "evidence": "All 11,088 per-ticker fill rows match 100%, max_account_difference = 0.0 RMB (< 1e-6), and RecurrentPPO lstm_calls_verified passed across all development folds; evidence: results/stage2_pilot/p3_lam0002_checks/*/p3_checks.json & results/p3_pair/pilot/*/review.json"
+    }
+  }
+}
