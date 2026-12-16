@@ -86,8 +86,8 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 | `finrl/` | FinRL 库源码（上游代码，含 agents / meta / applications 三层） |
 | `examples/` | 上游教程脚本与 Notebook（快速开始入口） |
 | `src/` | 小组自研核心源码（按模块建子目录：`data_pipeline/`、`train_model/`、`backtest/`、`sac/`、`tqc/`、`thresholds/`、`baselines/`、`ensemble/`、`evaluation/`；共享环境 `trading_environment.py` 暂留根目录） |
-| `scripts/` | 可直接运行的小组入口脚本（`setup_env.ps1`、`prepare_sse48.py`、`validate_prepared48.py`、`train_template.py`、`backtest.py`、`run_equal_weight_baseline.py`、`p4_critic_diagnostics.py`、`select_p3_simple.py`、`validate_p3_replay.py`、`package_p3_validation.py`、`p3_grid_search.py`、冒烟测试等；不存放文档） |
-| `config/` | 实验、数据与门限 JSON 配置（含已冻结的 `simple_threshold_frozen_sse48.json`、阶段二 `train_model_stage2_p4.json`、`equal_weight_stage2.json`、`critic_threshold_frozen_stage2.json` 等） |
+| `scripts/` | 可直接运行的小组入口脚本（`setup_env.ps1`、`prepare_sse48.py`、`prepare_sse48_folds.py`、`validate_prepared48.py`、`train_template.py`、`backtest.py`、`run_equal_weight_baseline.py`、`p4_critic_diagnostics.py`、`select_p3_simple.py`、`p3_stage2_runs.py`、`p3_stage2_simple.py`、`p3_stage2_diagnostics.py`、`validate_p3_replay.py`、`package_p3_validation.py`、`p3_grid_search.py`、冒烟测试等；不存放文档） |
+| `config/` | 实验、数据与门限 JSON 配置（含已冻结的 `simple_threshold_frozen_sse48.json`、阶段二 `stage2_g2a_joint_freeze.json`、`train_model_stage2_p3_frozen.json`、`train_model_stage2_p4.json`、`equal_weight_stage2.json`、`simple_threshold_frozen_stage2.json`、`critic_threshold_frozen_stage2.json` 等） |
 | `docs/` | 根目录保留三份核心规划文档：`小组项目计划.md`、`阶段性结果分析与重训调整计划_v2.md`、`阶段二开发、验证与测试执行计划.md`；下设 `modules/`（模块说明）、`contracts/`（接口契约）、`handoffs/`（交接说明）及 `upstream/`（上游归档） |
 | `unit_tests/` | 单元测试与接口/门限/回测回归测试 |
 | `final_deliverables/` | 受控交付归档；统一为 `P{n}_stage{m}/`，目录内只放一份 zip 和 `README.md` |
@@ -117,8 +117,8 @@ T05 回测入口应接收训练完成的 SB3 模型 `.zip` 路径和 `DATASETNAM
 - 现行项目计划：[docs/小组项目计划.md](docs/小组项目计划.md)（历史版本通过 Git 追溯）
 - 阶段二调整规范：[阶段性结果分析与重训调整计划 v2](docs/阶段性结果分析与重训调整计划_v2.md)（阶段一复盘、根因诊断与四项重训调整规范）
 - 阶段二执行计划：[阶段二开发、验证与测试执行计划](docs/阶段二开发、验证与测试执行计划.md)（P1/P2 环境交接 → P3/P4 基线、重训与门限 → P5 选优及测试、P6 汇总；2027 年 1 月 9 日提交）
-- 模块说明：[数据准备](docs/modules/module_data_sse48.md)、[训练模板](docs/modules/module_train_model.md)、[统一回测](docs/modules/module_backtest.md)、[阶段二训练环境](docs/modules/module_stage2_train_model.md)、[阶段二四折数据](docs/modules/module_stage2_data_sse48.md)、[阶段二回测说明](docs/modules/module_stage2_backtest.md)、[等权基线](docs/modules/module_baselines_equal_weight.md)、[P3 参数网格实验](docs/modules/module_p3_validation_grid.md)、[P4 实验方案](docs/modules/module_p4_sac_tqc.md)、[SAC 模块](docs/modules/module_p4_sac.md)、[TQC 模块](docs/modules/module_p4_tqc.md)、[P4 参数优化消融](docs/modules/module_p4_ablation_optimization.md)、[阶段二 P4 模块与实验说明](docs/modules/module_stage2_p4_sac_tqc.md)
-- 阶段二交接：[P1 训练环境交接](docs/handoffs/handoff_stage2_environment_v1.md)、[P2 数据与回测交接](docs/handoffs/handoff_stage2_p2_backtest_v1.md)、[G2 训练验证与门限冻结交接](docs/handoffs/handoff_stage2_training_validation_v1.md)
+- 模块说明：[数据准备](docs/modules/module_data_sse48.md)、[训练模板](docs/modules/module_train_model.md)、[统一回测](docs/modules/module_backtest.md)、[阶段二训练环境](docs/modules/module_stage2_train_model.md)、[阶段二四折数据](docs/modules/module_stage2_data_sse48.md)、[阶段二回测说明](docs/modules/module_stage2_backtest.md)、[等权基线](docs/modules/module_baselines_equal_weight.md)、[P3 参数网格实验](docs/modules/module_p3_validation_grid.md)、[阶段二 P3 开发折消融说明](docs/modules/module_stage2_p3_pilot.md)、[P4 实验方案](docs/modules/module_p4_sac_tqc.md)、[SAC 模块](docs/modules/module_p4_sac.md)、[TQC 模块](docs/modules/module_p4_tqc.md)、[P4 参数优化消融](docs/modules/module_p4_ablation_optimization.md)、[阶段二 P4 模块与实验说明](docs/modules/module_stage2_p4_sac_tqc.md)
+- 阶段二交接：[P1 训练环境交接](docs/handoffs/handoff_stage2_environment_v1.md)、[P2 数据与回测交接](docs/handoffs/handoff_stage2_p2_backtest_v1.md)、[P3 Pilot 与代跑交接](docs/handoffs/handoff_stage2_p3_pilot_v1.md)、[G2 训练验证与门限冻结联合交接（P3+P4）](docs/handoffs/handoff_stage2_training_validation_v1.md)
 - 接口契约：[P1 接口契约](docs/contracts/contract_p1_train_interface_v1.md)、[P1 与 P2 回测交接契约](docs/contracts/contract_p1_p2_backtest_v1.md)、[P3 与 P4 实验约定](docs/contracts/contract_p3_p4_experiment_v1.md)
 - 上游 FinRL 文档：[docs/upstream/README_FinRL.md](docs/upstream/README_FinRL.md)、[官方文档站点](https://finrl.readthedocs.io/)
 
