@@ -128,6 +128,21 @@ class ThresholdTests(unittest.TestCase):
         _, actions, _, _ = runner.replay(ConstantModel(raw), self.environment(cfg=cfg), ["AAA", "BBB"])
         np.testing.assert_array_equal(actions.requested_shares.iloc[:2], (raw * 100).astype(int))
 
+    def test_notional_ratio_keeps_signed_boundary_and_requires_whole_units(self):
+        raw = np.array([.1, -.1, .099, -.099, .2, 0], dtype=np.float32)
+        config = {"rule": "notional_ratio_v1", "a_min": .1}
+        def mapper(action):
+            return np.trunc(action * [100, 100, 100, 100, 2, 2]).astype(int)
+
+        result, info = runner.apply_threshold(raw, "simple", config, action_to_shares=mapper)
+        np.testing.assert_array_equal(info["accepted"], [True, True, False, False, False, False])
+        np.testing.assert_array_equal(result, np.where(info["accepted"], raw, 0))
+        for bad in (True, 0, -1, 1.01, "0.1", None):
+            with self.assertRaises(ValueError):
+                runner.apply_threshold(raw, "simple", dict(config, a_min=bad), action_to_shares=mapper)
+        with self.assertRaises(ValueError):
+            runner.apply_threshold(raw, "simple", config, hmax=100)
+
     def test_simple_signed_boundaries_and_config(self):
         at = np.float32(.05)
         below = np.nextafter(at, np.float32(0))

@@ -42,10 +42,17 @@ def build_model(
         raise ValueError(f"Unsupported algorithm: {algorithm}")
 
     params = copy.deepcopy(model_kwargs)
+    action_bias = params.pop("initial_action_bias", None)
+    if action_bias is not None and (
+        normalized_algorithm not in ON_POLICY_ALGORITHMS
+        or type(action_bias) not in (int, float)
+        or not -1 <= action_bias <= 1
+    ):
+        raise ValueError("initial_action_bias requires PPO/RecurrentPPO and a number in [-1, 1]")
     params["device"] = device
     policy_kwargs = params.pop("policy_kwargs", None)
     effective_policy = params.pop("policy", None) or policy
-    return DRLAgent(env=vector_environment).get_model(
+    model = DRLAgent(env=vector_environment).get_model(
         normalized_algorithm,
         policy=effective_policy,
         policy_kwargs=policy_kwargs,
@@ -54,6 +61,11 @@ def build_model(
         tensorboard_log=str(tensorboard_log),
         verbose=int(verbose),
     )
+    if action_bias is not None:
+        # This is a trainable intercept, applied once before the first rollout.
+        from torch.nn.init import constant_
+        constant_(model.policy.action_net.bias, action_bias)
+    return model
 
 
 def load_model_for_inference(algorithm: str, model_path: str | Path, device: str = "auto"):
@@ -153,6 +165,8 @@ def build_model_stem(
             if key == "buffer_size":
                 value = _compact_count(int(value))
             parts.append(f"{label}{_slug(value)}")
+    if "initial_action_bias" in model_kwargs:
+        parts.append(f"init{_slug(model_kwargs['initial_action_bias'])}")
     return "_".join(parts)
 
 

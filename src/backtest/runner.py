@@ -161,7 +161,8 @@ def apply_threshold(raw_action, threshold_mode, threshold_config, critic=None, *
         from thresholds.critic import apply_critic_threshold
         return apply_critic_threshold(arr, threshold_config, model=model, obs=obs, algorithm=algorithm)
     if action_to_shares is not None:
-        raise NotImplementedError("Stage-2 simple threshold requires P3's notional_ratio_v1 rule")
+        from thresholds.simple import apply_notional_threshold
+        return apply_notional_threshold(arr, threshold_config, action_to_shares)
     from thresholds.simple import apply_simple_threshold
     return apply_simple_threshold(arr, threshold_config, hmax)
 
@@ -237,7 +238,14 @@ def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=No
             allowed = True if env.tradability_policy == "legacy_finrl" else bool(flags.iloc[i] if isinstance(flags, pd.Series) else flags)
             if not allowed and fills[i] != 0:
                 raise RuntimeError("A nontradable asset was traded")
-            if not allowed and requested[i] != 0:
+            if is_v2 and threshold_mode == "simple" and not risk_override and not accepted[i]:
+                if raw_action[i] == 0:
+                    reason = "hold"
+                elif threshold_info["raw_requested_shares"][i] == 0:
+                    reason = "integer_rounding"
+                else:
+                    reason = "simple_threshold"
+            elif not allowed and requested[i] != 0:
                 reason = "not_tradable"
             elif fills[i] < 0 and risk_override:
                 reason = "risk_liquidation"
@@ -247,6 +255,9 @@ def replay(model, env, tickers, seed=0, threshold_mode=None, threshold_config=No
                 reason = "hold_or_integer_rounding"
             else:
                 reason = "filled"
+            if is_v2 and threshold_mode == "simple":
+                diagnostics["raw_requested_shares"] = int(threshold_info["raw_requested_shares"][i])
+                diagnostics["risk_override"] = risk_override
             actions.append({"date": dates[day], "valuation_date": dates[day+1], "tic": ticker,
                 "model_action": raw_action[i], "thresholded_action": float(action[i]),
                 "threshold_mode": threshold_mode, "threshold_accepted": bool(accepted[i]),
@@ -374,6 +385,19 @@ def run_backtest(model_path, data_path, output_root, *, split="test", benchmark_
                 float((~actions.groupby("date")["threshold_accepted"].first()).mean())
                 if condition["threshold_mode"] == "critic" else None),
         })
+        if condition["threshold_mode"] == "simple" and manifest["environment_version"] == "v2_scale_invariant":
+            reasons = actions["reason"]
+            eligible = (actions["raw_requested_shares"] != 0) & ~actions["risk_override"]
+            traded = actions.loc[actions["executed_shares"] != 0, "date"]
+            metrics["strategy"].update({
+                "simple_rejection_rate": float((reasons[eligible] == "simple_threshold").mean())
+                if eligible.any() else None,
+                "simple_rejected_count": int((reasons == "simple_threshold").sum()),
+                "integer_rounding_count": int((reasons == "integer_rounding").sum()),
+                "not_tradable_count": int((reasons == "not_tradable").sum()),
+                "first_trade_date": str(traded.iloc[0]) if len(traded) else None,
+                "active_trade_days": int(traded.nunique()),
+            })
         curves = accounts[["date", "nav"]].rename(columns={"nav": "strategy"})
         for name, ref in references.items():
             metrics[name] = curve_metrics(ref["account_value"], annualization, risk_free_rate)
@@ -421,6 +445,7 @@ def summarize_runs(manifests, output_path):
                 raise ValueError(f"Threshold condition identity mismatch: {key}")
         metrics = json.loads((path.parent/"metrics.json").read_text(encoding="utf-8"))["strategy"]
         rows.append({"algorithm": manifest["algorithm"], "seed": manifest["seed"], "split": manifest["split"],
+            "dataset_name": manifest.get("dataset_name"),
             "threshold_mode": condition["threshold_mode"],
             "threshold_condition_id": condition["threshold_condition_id"],
             "threshold_condition_sha256": condition["threshold_condition_sha256"],
